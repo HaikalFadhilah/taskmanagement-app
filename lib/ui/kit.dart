@@ -47,7 +47,7 @@ class T extends StatelessWidget {
 }
 
 // ------------------------------------------------------------------ icons
-/// Material Symbols Outlined icon from assets/icons/<name>.svg.
+/// Material Symbols Outlined icon from `assets/icons/<name>.svg`.
 class AppIcon extends StatelessWidget {
   final String name;
   final double size;
@@ -379,7 +379,7 @@ class SectionHeader extends StatelessWidget {
           Pill(badge!, size: 11, padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 9)),
         ],
         const Spacer(),
-        if (trailing != null) trailing!,
+        ?trailing,
         if (action != null) Tap(onTap: onAction, child: T(action!, ts(14, w600, color: AppColors.primary))),
       ],
     );
