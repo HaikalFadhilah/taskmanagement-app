@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;min-height:100%;background-color:#fcf8ff;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-container":"#efecff","on-tertiary-container":"#57e472","on-error":"#ffffff","background":"#fcf8ff","on-tertiary-fixed-variant":"#00531c","error-container":"#ffdad6","primary-fixed-dim":"#c4c0ff","on-primary-fixed-variant":"#3d36a3","on-secondary-fixed":"#130067","surface-container-lowest":"#ffffff","on-primary":"#ffffff","on-background":"#1a1a29","secondary-fixed-dim":"#c5c0ff","surface-tint":"#5550bd","on-surface-variant":"#474553","on-primary-fixed":"#100069","secondary-fixed":"#e3dfff","on-secondary-container":"#1e0090","surface-dim":"#dad8ed","tertiary":"#004918","inverse-primary":"#c4c0ff","secondary":"#564cc8","tertiary-container":"#006323","surface-container-high":"#e9e6fb","on-tertiary":"#ffffff","surface-bright":"#fcf8ff","outline-variant":"#c8c4d5","primary":"#332b9a","tertiary-fixed-dim":"#53e16f","surface-container-highest":"#e3e0f5","error":"#ba1a1a","surface-variant":"#e3e0f5","tertiary-fixed":"#72fe88","on-primary-container":"#c7c3ff","inverse-surface":"#2f2f3f","on-surface":"#1a1a29","on-tertiary-fixed":"#002107","outline":"#777584","inverse-on-surface":"#f2efff","on-secondary":"#ffffff","primary-fixed":"#e3dfff","on-secondary-fixed-variant":"#3d30af","on-error-container":"#93000a","secondary-container":"#8981ff","surface":"#fcf8ff","surface-container-low":"#f5f2ff","primary-container":"#4b45b2"},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},"spacing":{"space-lg":"1.5rem","space-xs":"0.25rem","space-xl":"2rem","gutter":"1rem","space-sm":"0.5rem","space-md":"1rem","margin":"1.25rem"},"fontFamily":{"display-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"]},"fontSize":{"display-lg":["32px",{"lineHeight":"38px","letterSpacing":"-0.03em","fontWeight":"800"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"-0.005em","fontWeight":"500"}],"headline-lg":["26px",{"lineHeight":"32px","letterSpacing":"-0.025em","fontWeight":"800"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"500"}],"label-lg":["14px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0em","fontWeight":"500"}],"headline-md":["20px",{"lineHeight":"26px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}};</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.03)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="FlowTask App Icon" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAebkpQjC6mObAD8-CNVTQCeLIc1TyTyzDrQ3C0pjLEz4UN0pxSJe3ucDveJhRCCUwPkwxVtSpBXFIFgyr3r5ODiEgpgde4VzMXhYJAtSNAjcOGNpQ_cPUSR_GeUY7TIhnR-a5FZEBPz_jReOrcfpofjoJeykR1agpkVyESIgq0XkCgDYl1X2wlSiQOXKaeSVkU2VBbU-x6kqew3_-fAFhY3vgqICoyZKoHwONRmCVG9Q"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">FlowTask</span></div><h1 class="font-headline-sm text-headline-sm text-on-surface text-center flex-1 mx-space-sm truncate font-semibold">Tasks</h1><div class="flex items-center justify-end min-w-[44px] min-h-[44px]"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-lowest shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0cmmd2BsPk-OHdowWl4WioCMKpiSjCikjVrkDqZVyYAoVCB7fLhZ5w9909FeP3MASBvsqzTrnNq_mJPcJsFbY79h6oZRQDCfGuzJr8PIMR8V6mjlrgMZN15oKkakiDEPFqTWj3TR-VS2hZHm1B-XE3UuNOilM-O6GnyejsZ1ou8QoPSLkrxFx0hq2q5CwLNtPzJQ2BDU-TDtSb0cnH6KrVxbJcKMDOc6WTLZ8holG"/></div></div></header><main class="flex flex-col flex-1 relative w-full pt-16 pb-32 bg-surface px-margin"><div class="flex flex-col w-full space-y-space-lg">
+<!-- Header Overview & Metrics Banner -->
+<div class="flex flex-col space-y-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">My Tasks</h2>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
+<span>12 tasks active • 4 completed today</span>
+</p>
+</div>
+<button aria-label="Quick Sort" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">swap_vert</span>
+</button>
+</div>
+<!-- Search & Filter Trigger Bar -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<div class="flex-1 flex items-center h-12 bg-surface-container-lowest rounded-full px-4 shadow-[0_8px_24px_rgba(75,69,178,0.04)] focus-within:ring-2 focus-within:ring-primary-container transition-all">
+<span class="material-symbols-outlined text-outline text-[20px] mr-2">search</span>
+<input class="w-full bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none" id="taskSearchInput" placeholder="Search deliverables, tags, team..." type="text"/>
+</div>
+<button aria-label="Filter Options" class="h-12 w-12 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface shadow-[0_8px_24px_rgba(75,69,178,0.04)] active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+<!-- Filter Segmented Chips -->
+<div class="flex items-center gap-2 overflow-x-auto py-1 no-scrollbar -mx-margin px-margin">
+<button class="filter-chip px-5 py-2 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all shadow-[0_4px_14px_rgba(75,69,178,0.22)] active:scale-95 whitespace-nowrap" data-filter="all">
+        All (12)
+      </button>
+<button class="filter-chip px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:text-on-surface transition-all active:scale-95 whitespace-nowrap shadow-[0_2px_8px_rgba(75,69,178,0.03)]" data-filter="todo">
+        To Do
+      </button>
+<button class="filter-chip px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:text-on-surface transition-all active:scale-95 whitespace-nowrap shadow-[0_2px_8px_rgba(75,69,178,0.03)]" data-filter="in-progress">
+        In Progress
+      </button>
+<button class="filter-chip px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:text-on-surface transition-all active:scale-95 whitespace-nowrap shadow-[0_2px_8px_rgba(75,69,178,0.03)]" data-filter="completed">
+        Completed
+      </button>
+</div>
+</div>
+<!-- Task Card List Container -->
+<div class="flex flex-col space-y-space-md" id="taskCardList">
+<!-- Card 1: Urgent Client Deliverable -->
+<div class="task-card relative overflow-hidden bg-surface-container-lowest rounded-[24px] p-space-md shadow-[0_8px_24px_rgba(75,69,178,0.06)] active:scale-[0.99] transition-all" data-category="client" data-status="todo">
+<!-- Left Category Stripe -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-error"></div>
+<div class="pl-2.5 flex flex-col space-y-3">
+<!-- Top Metadata & Tags -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-error-container text-error font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+              High Priority
+            </span>
+<span class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-bold">
+              Fintech Revamp
+            </span>
+</div>
+<!-- Completion Toggle Checkbox -->
+<button aria-label="Mark task done" class="task-toggle w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-on-primary hover:bg-tertiary-container transition-colors shrink-0">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</button>
+</div>
+<!-- Task Title & Subtext -->
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface tracking-tight line-clamp-1 task-title">
+            Sign-off on Core Banking UI Audit
+          </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            4 of 5 critical security blockers resolved
+          </p>
+</div>
+<!-- Progress Indicator & Percentage -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Progress</span>
+<span class="text-primary font-bold">80%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-primary-container to-secondary-container" style="width: 80%;"></div>
+</div>
+</div>
+<!-- Card Footer: Due Date, Collaborators & Swipe Hint -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-error bg-error-container/60 px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Today, 5:30 PM</span>
+</div>
+<div class="flex items-center gap-3">
+<!-- Avatar Stack -->
+<div class="flex items-center -space-x-2">
+<img alt="Elena R." class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Close-up portrait photo of a senior female creative director with glasses smiling in a modern design office studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLZQspxo7KDt7iQL4-mxU_eSsoZ3BnVtoMWYxbvRUDYn-XtAdrAl8RWjAWB_n_Ko4_f8Bb01del1Ulr9cqyhYKJFbEl2FP5pvot1kAc3pLUaXCUu763yGFC2ovScoc99rD2qhuq8r8owtDGMY3OKdrmTYWwiSSR81z8W25j4GwG6HogTA-H-4gom3ZKTZwVV3-edDhdmdmyPmnl0bO389S_Zm3Xji7PWqJeCwzz-U3"/>
+<img alt="Marcus T." class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Studio portrait of a focused young male product engineer with headphones in warm ambient light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzJ37-pBMzInCbj6H7sd2JgqnSyDxadaBZV7uMx7uv_27-r6IkZJzl_6cjzI4LEUc2FJq1xNxBxF4Tu4VggTCI5twNmSKq6oA79qEG3o-n33pORubxk2Vdmejdd5qvEJahyJoZaYOmWd86iIfFtXLpXSwUp-_j1ynL_LOXHSEl0H-hFpPsBIbwJSvoDzE204kbjd51iseAIL5uEifF6fQirV99ptQfOtOgOSkUWUGU"/>
+<div class="w-7 h-7 rounded-full bg-surface-container text-primary font-label-sm text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest font-bold">
+                +2
+              </div>
+</div>
+<!-- Tactile Swipe Indicator Hint -->
+<div class="flex items-center text-outline-variant pl-1">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2: In-Progress Product Design Task -->
+<div class="task-card relative overflow-hidden bg-surface-container-lowest rounded-[24px] p-space-md shadow-[0_8px_24px_rgba(75,69,178,0.06)] active:scale-[0.99] transition-all" data-category="design" data-status="in-progress">
+<!-- Left Category Stripe: Indigo -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container"></div>
+<div class="pl-2.5 flex flex-col space-y-3">
+<!-- Top Metadata & Tags -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-bold">
+              Medium Priority
+            </span>
+<span class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-secondary font-bold">
+              Design System v2.4
+            </span>
+</div>
+<!-- Completion Toggle Checkbox -->
+<button aria-label="Mark task done" class="task-toggle w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-on-primary hover:bg-tertiary-container transition-colors shrink-0">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</button>
+</div>
+<!-- Task Title & Subtext -->
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface tracking-tight line-clamp-1 task-title">
+            Design Tokens &amp; Micro-animations
+          </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            5 of 12 interactive component states drafted
+          </p>
+</div>
+<!-- Progress Indicator & Percentage -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Progress</span>
+<span class="text-primary font-bold">42%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-primary-container to-secondary-container" style="width: 42%;"></div>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>Oct 28, 2024</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center -space-x-2">
+<img alt="Aria K." class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of an experienced interaction designer with curly hair looking directly at camera with a welcoming expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhdcXyYOv9kzRcrsRMtn5ou9Mf6alf1dVOPHcCK-DuFDJYCTBXmrQDw8-OaCJcrP-To9DU33V3nTMKCqVP46xlNmathZ0ro64P8Y-MCU5z-5uDsC-wl6oL1EXCJN7A9t7Pk4oNbr4m7AqUK_jj20V5dKNbT-ERSCvI6AMCQ2ayyJAJu_wWaQKe1u0puNPq5crEazOr9319dI5mrYXh12smPZbn6t1dBHW0IonfIpg6"/>
+<img alt="Julian V." class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Candid headshot of a software UX specialist smiling warmly outdoors with sun flare" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKQDGwyFeC_JfJlVRgG33VqeAw-GTUGv5GNaLESnXQYCoVFiQJqFd48GCdaLryUM30QVGLwNAqDTgKGrACoEsHK9P-CYUR1p97rcmZfIuVROdEVRZTdQcMMc9K6kG_pSe7XA0sGFZhnNKMvc0yQdvtlx4khhxfJj8A9UJWXkluy_-EmqUmKw_kH210aUbFvFlsJBFAV7ngNA5hvSvFmHEdZuIGKig111x8hSnzsQYL"/>
+</div>
+<div class="flex items-center text-outline-variant pl-1">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3: Scheduled Marketing Review -->
+<div class="task-card relative overflow-hidden bg-surface-container-lowest rounded-[24px] p-space-md shadow-[0_8px_24px_rgba(75,69,178,0.06)] active:scale-[0.99] transition-all" data-category="marketing" data-status="todo">
+<!-- Left Category Stripe: Amber/Orange -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary-container"></div>
+<div class="pl-2.5 flex flex-col space-y-3">
+<!-- Top Metadata & Tags -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-bold">
+              Low Priority
+            </span>
+<span class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-bold">
+              Q4 Launch Campaign
+            </span>
+</div>
+<!-- Completion Toggle Checkbox -->
+<button aria-label="Mark task done" class="task-toggle w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-transparent hover:text-on-primary hover:bg-tertiary-container transition-colors shrink-0">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</button>
+</div>
+<!-- Task Title & Subtext -->
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface tracking-tight line-clamp-1 task-title">
+            App Store Screenshots &amp; Video Teasers
+          </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            1 of 6 localized video variants exported
+          </p>
+</div>
+<!-- Progress Indicator & Percentage -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Progress</span>
+<span class="text-secondary font-bold">16%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-primary-container to-secondary-container" style="width: 16%;"></div>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>Nov 02, 2024</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center -space-x-2">
+<img alt="Chloe S." class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Headshot of a creative marketing strategist looking enthusiastically forward in a soft lavender aesthetic room" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDrrxMKHF4sN4Xm-EPlAGacWMGIUMUep7j1IWibW08DBJip3in_YjLzw3ACJV4t0Vu_xgAMGDPQDrR4Tlm4FnpTMS2BDi8sQNYwRgZCdTxrIEY4c7WZqof_t3wxJcWaGja89LJBbl4OFo8ef9TliTgHTDqf4LF4_ALgO4RhvtnaJV8MZV_m-HxhFGWdMlfMf3IIfcRO32BOLolyaaFGz_xl1LXhxlk8vmpQ0L7EkgAG"/>
+<div class="w-7 h-7 rounded-full bg-surface-container text-primary font-label-sm text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest font-bold">
+                +1
+              </div>
+</div>
+<div class="flex items-center text-outline-variant pl-1">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4: Completed Sprint Checklist -->
+<div class="task-card relative overflow-hidden bg-surface-container-lowest/80 rounded-[24px] p-space-md shadow-[0_4px_16px_rgba(75,69,178,0.03)] transition-all opacity-85" data-category="ops" data-status="completed">
+<!-- Left Category Stripe: Emerald / Tertiary -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-tertiary-fixed-dim"></div>
+<div class="pl-2.5 flex flex-col space-y-3">
+<!-- Top Metadata & Tags -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary-container">verified</span>
+              Completed
+            </span>
+<span class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-high text-primary font-bold">
+              Sprint 38
+            </span>
+</div>
+<!-- Checked Checkbox State -->
+<button aria-label="Mark task not done" class="task-toggle w-6 h-6 rounded-full bg-tertiary-container flex items-center justify-center text-on-tertiary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</button>
+</div>
+<!-- Task Title & Subtext (Line through) -->
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface-variant line-through tracking-tight line-clamp-1 task-title">
+            Cloud Datastore Latency Optimization
+          </h3>
+<p class="font-body-sm text-body-sm text-outline mt-0.5">
+            All 8 database read replicas verified
+          </p>
+</div>
+<!-- Progress Bar at 100% -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Completed</span>
+<span class="text-tertiary-container font-bold">100%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-tertiary-container" style="width: 100%;"></div>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-[16px]">done_all</span>
+<span>Yesterday, 4:15 PM</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center -space-x-2">
+<img alt="Devin H." class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of an experienced cloud systems reliability lead in a minimalist tech hub with natural light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_OJMhbyvrHAObgkHQj7OuwH5WY9dTlttJifp5lckVf-XsvApBgstVCHUkPDbzjh2O_mIP37HSd4xfvBj4IMlb_rQRz6cYVWv0QCP9nJWku4aaDxIOQAxXi6aML7SoqgeBzsp2vpTbvD5TYW06-QP9cA2ju9c9W9CB6vz6KLUbLcxTmPNnV94TbEYc1Oz68yIO7my7GE2uWFODe5_qmtekmE_-2bl4Gkf_AgxdSLn4"/>
+<img alt="Sunita P." class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of an Asian female backend architect smiling confident in front of an open laptop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYKIkLXGqFnvC7_0Dj9usKqYOWRfIMWUA2DbxcelYar9krQJWzIMbAqj1kT7SL9eeTdlF59zLrwozx8XMvxjwBVFfSMw3ZqipQWaIeS-rffhpbfPJeiCHyqgr6JFALo7va4snw6iCIEGoPmOMbhW3cyau9-WgrucHjGIfvGbVQ2hz4QZYegDxFhmPtYz6b24ji_waStfT_UjJAKvJxqTNtGTVbUVhzNof0V8n53aSq"/>
+</div>
+<div class="flex items-center text-outline-variant pl-1">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Empty State Micro-container (Shown if no search match) -->
+<div class="hidden flex flex-col items-center justify-center p-space-xl text-center space-y-3" id="tasksEmptyState">
+<div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center text-primary mb-1">
+<span class="material-symbols-outlined text-[32px]">task_alt</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">All caught up!</h4>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xs">
+        No matching tasks found. Take a breath or craft a fresh deliverable to conquer next.
+      </p>
+</div>
+</div>
+</div>
+<script>
+  // Filter chips interaction
+  const filterButtons = document.querySelectorAll('.filter-chip');
+  const taskCards = document.querySelectorAll('.task-card');
+  const searchInput = document.getElementById('taskSearchInput');
+  const emptyState = document.getElementById('tasksEmptyState');
+
+  let activeFilter = 'all';
+
+  function applyFilters() {
+    const query = (searchInput.value || '').toLowerCase().trim();
+    let visibleCount = 0;
+
+    taskCards.forEach(card => {
+      const status = card.dataset.status;
+      const title = card.querySelector('.task-title')?.textContent?.toLowerCase() || '';
+
+      const matchesStatus = (activeFilter === 'all') || (status === activeFilter);
+      const matchesSearch = title.includes(query);
+
+      if (matchesStatus && matchesSearch) {
+        card.style.display = 'block';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    if (visibleCount === 0) {
+      emptyState.classList.remove('hidden');
+    } else {
+      emptyState.classList.add('hidden');
+    }
+  }
+
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b => {
+        b.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-[0_4px_14px_rgba(75,69,178,0.22)]');
+        b.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+      });
+
+      btn.classList.add('bg-primary-container', 'text-on-primary', 'shadow-[0_4px_14px_rgba(75,69,178,0.22)]');
+      btn.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+
+      activeFilter = btn.dataset.filter;
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilters);
+
+  // Checkbox completion toggle micro-interaction
+  document.querySelectorAll('.task-toggle').forEach(toggleBtn => {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = toggleBtn.closest('.task-card');
+      const title = card.querySelector('.task-title');
+      const isCompleted = card.dataset.status === 'completed';
+
+      if (isCompleted) {
+        card.dataset.status = 'in-progress';
+        toggleBtn.classList.remove('bg-tertiary-container', 'text-on-tertiary', 'shadow-sm');
+        toggleBtn.classList.add('bg-surface-container-high', 'text-transparent');
+        title.classList.remove('line-through', 'text-on-surface-variant');
+        title.classList.add('text-on-surface');
+      } else {
+        card.dataset.status = 'completed';
+        toggleBtn.classList.add('bg-tertiary-container', 'text-on-tertiary', 'shadow-sm');
+        toggleBtn.classList.remove('bg-surface-container-high', 'text-transparent');
+        title.classList.add('line-through', 'text-on-surface-variant');
+        title.classList.remove('text-on-surface');
+      }
+      applyFilters();
+    });
+  });
+</script></main><div class="fixed bottom-24 right-margin z-50"><button aria-label="Create Task" class="w-[58px] h-[58px] rounded-full bg-gradient-to-br from-primary-container to-secondary-container text-on-primary flex items-center justify-center shadow-[0_10px_24px_rgba(75,69,178,0.35)] active:scale-95 transition-transform"><span class="material-symbols-outlined text-[28px]">add</span></button></div><nav class="fixed bottom-0 inset-x-0 z-40 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_12px_32px_rgba(75,69,178,0.08)] rounded-t-[28px]" data-active-classes="text-primary-container font-semibold"><div class="flex justify-around items-center h-20 px-space-sm"><a class="flex flex-col items-center justify-center gap-1 w-16 h-14 text-on-surface-variant hover:text-on-surface transition-colors relative" data-path="home" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-label-sm text-label-sm">Home</span></a><a class="flex flex-col items-center justify-center gap-1 w-16 h-14 text-on-surface-variant hover:text-on-surface transition-colors relative" data-path="calendar" href="#"><span class="material-symbols-outlined text-[24px]">calendar_today</span><span class="font-label-sm text-label-sm">Calendar</span></a><a class="flex flex-col items-center justify-center gap-1 w-16 h-14 text-on-surface-variant hover:text-on-surface transition-colors relative" data-path="tasks" href="#"><span class="material-symbols-outlined text-[24px]">content_paste</span><span class="font-label-sm text-label-sm">Tasks</span></a><a class="flex flex-col items-center justify-center gap-1 w-16 h-14 text-on-surface-variant hover:text-on-surface transition-colors relative" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">person</span><span class="font-label-sm text-label-sm">Profile</span></a></div></nav></body></html>

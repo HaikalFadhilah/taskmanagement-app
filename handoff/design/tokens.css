@@ -1,0 +1,47 @@
+/* FlowTask design tokens — copy into your global stylesheet. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../assets/fonts/PlusJakartaSans[wght].ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --color-primary: #4b45b2;
+  --color-primary-dark: #332b9a;
+  --color-primary-soft: #6c63e0;
+  --color-background: #fcf8ff;
+  --color-surface: #ffffff;
+  --color-lavender: #efecff;
+  --color-lavender-strong: #e3dfff;
+  --color-lavender-low: #f5f2ff;
+  --color-text: #1a1a29;
+  --color-text-muted: #474553;
+  --color-text-subtle: #777584;
+  --color-outline: #c8c4d5;
+  --color-success: #22c55e;
+  --color-danger: #ba1a1a;
+  --color-danger-soft: #ffdad6;
+  --color-warning: #f59e0b;
+  --color-priority-low: #8981ff;
+
+  --gradient-primary: linear-gradient(90deg, #4b45b2 0%, #6c63e0 100%);
+  --gradient-primary-vertical: linear-gradient(180deg, #6c63e0 0%, #4b45b2 100%);
+
+  --radius-input: 20px;
+  --radius-card: 24px;
+  --radius-card-lg: 28px;
+  --radius-sheet: 36px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 8px 24px rgba(75, 69, 178, 0.06);
+  --shadow-soft: 0 4px 12px rgba(75, 69, 178, 0.12);
+  --shadow-fab: 0 10px 24px rgba(75, 69, 178, 0.35);
+  --shadow-nav: 0 -4px 20px rgba(26, 26, 41, 0.05);
+
+  --space-screen: 20px;
+  --space-section: 24px;
+  --space-card: 20px;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+}

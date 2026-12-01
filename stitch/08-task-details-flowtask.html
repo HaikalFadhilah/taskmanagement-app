@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "outline": "#777584", "on-tertiary-fixed": "#002107", "on-tertiary-fixed-variant": "#00531c", "on-primary-container": "#c7c3ff", "surface-bright": "#fcf8ff", "tertiary-fixed-dim": "#53e16f", "error-container": "#ffdad6", "on-secondary-fixed": "#130067", "secondary": "#564cc8", "outline-variant": "#c8c4d5", "tertiary": "#004918", "inverse-surface": "#2f2f3f", "on-primary-fixed": "#100069", "on-surface": "#1a1a29", "on-secondary-fixed-variant": "#3d30af", "primary": "#332b9a", "error": "#ba1a1a", "on-primary": "#ffffff", "on-tertiary-container": "#57e472", "on-primary-fixed-variant": "#3d36a3", "secondary-fixed": "#e3dfff", "on-secondary-container": "#1e0090", "on-error": "#ffffff", "tertiary-fixed": "#72fe88", "on-surface-variant": "#474553", "surface-container-lowest": "#ffffff", "primary-fixed": "#e3dfff", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "inverse-primary": "#c4c0ff", "background": "#fcf8ff", "surface-container-high": "#e9e6fb", "surface-dim": "#dad8ed", "surface": "#fcf8ff", "on-background": "#1a1a29", "surface-container-highest": "#e3e0f5", "surface-container-low": "#f5f2ff", "surface-variant": "#e3e0f5", "secondary-fixed-dim": "#c5c0ff", "surface-tint": "#5550bd", "secondary-container": "#8981ff", "primary-container": "#4b45b2", "tertiary-container": "#006323", "on-error-container": "#93000a", "primary-fixed-dim": "#c4c0ff", "surface-container": "#efecff", "inverse-on-surface": "#f2efff" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter": "1rem", "space-md": "1rem", "space-xs": "0.25rem", "margin": "1.25rem" }, fontFamily: { "label-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"] }, fontSize: { "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }], "display-lg": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500" }], "headline-lg": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.025em", "fontWeight": "800" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "500" }], "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><button aria-label="Close modal" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">close</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center flex-1 mx-2 truncate">Add New Task</h1><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-32 bg-surface"><div class="flex flex-col w-full">
+<!-- Task Hero & Radial Progress Card -->
+<section class="bg-surface-container-lowest rounded-[24px] p-space-lg shadow-[0_8px_24px_rgba(75,69,178,0.06)] flex flex-col gap-space-md">
+<!-- Badges Row -->
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-primary font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span>Design System</span>
+</div>
+<div class="flex items-center gap-1 px-3 py-1 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">priority_high</span>
+<span>High Priority</span>
+</div>
+</div>
+<!-- Title & Circular Progress Bento Row -->
+<div class="flex items-start justify-between gap-space-sm pt-space-xs">
+<div class="flex-1 min-w-0 pr-space-xs">
+<h2 class="font-headline-lg text-headline-lg text-on-surface leading-tight tracking-tight">
+          Mobile App Wireframe &amp; UI Review
+        </h2>
+<div class="flex items-center gap-2 mt-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">FlowTask iOS</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sprint #4</span>
+</div>
+</div>
+<!-- SVG Circular Progress Indicator -->
+<div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+<svg class="w-24 h-24 -rotate-90" viewbox="0 0 96 96">
+<circle class="text-surface-container-high" cx="48" cy="48" fill="transparent" r="40" stroke="currentColor" stroke-width="7"></circle>
+<defs>
+<lineargradient id="indigoGradient" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#4B45B2"></stop>
+<stop offset="100%" stop-color="#8981FF"></stop>
+</lineargradient>
+</defs>
+<circle class="transition-all duration-700 ease-out" cx="48" cy="48" fill="transparent" r="40" stroke="url(#indigoGradient)" stroke-dasharray="251.3" stroke-dashoffset="80.4" stroke-linecap="round" stroke-width="7"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-display-lg text-[22px] leading-none text-on-surface font-extrabold tracking-tight">68%</span>
+<span class="font-label-sm text-[10px] text-secondary font-bold uppercase tracking-wide mt-0.5">In Progress</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Metadata Mosaic Cards -->
+<section class="grid grid-cols-2 gap-space-sm mt-space-md">
+<!-- Schedule Card -->
+<div class="bg-surface-container-low rounded-[20px] p-space-md flex flex-col justify-between">
+<div class="flex items-center gap-2 text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span>Due Date</span>
+</div>
+<div class="mt-space-sm">
+<p class="font-headline-sm text-headline-sm text-on-surface">Feb 18, 2025</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> In 3 days
+        </p>
+</div>
+</div>
+<!-- Time Block Card -->
+<div class="bg-surface-container-low rounded-[20px] p-space-md flex flex-col justify-between">
+<div class="flex items-center gap-2 text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+<span>Timeline</span>
+</div>
+<div class="mt-space-sm">
+<p class="font-headline-sm text-headline-sm text-on-surface">10:00 - 12:30</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">2.5 hrs dedicated</p>
+</div>
+</div>
+<!-- Assignees Banner Card (Full Width) -->
+<div class="col-span-2 bg-surface-container-lowest rounded-[20px] p-space-md shadow-[0_8px_24px_rgba(75,69,178,0.04)] flex items-center justify-between">
+<div class="flex items-center gap-3">
+<!-- Team Stack -->
+<div class="flex items-center -space-x-2">
+<img class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait photo of a young female product designer smiling gently with soft studio lighting, high resolution profile shot, indigo colored minimal background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaIEyni0YRqOMRWdgtTuMMqcKpj8O8izLYXtJ-9VxIJ9ojL_hN3Df8vlkl-L30BQd7hsAq7op-2mUITVPOEJJJ6gSITQow5IVHbaNKcmd1P0M6_O6xTRV1DRPQSrF52V1fbk7Z49mL6ZSdYC25t0l3abO05vd3MYU2sqeVSFIHHJiJmZmKrvQlCS6ZT2ZQavn-E7S1OQo5NyVDH9hirLIYB33oU5wN6qSlxQiIeKeD"/>
+<img class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Professional studio headshot of a Hispanic male software engineer with glasses smiling warmly against neutral studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-0D4RfEXG6wp002BLKTKKqPK0C4dCMz51pCyGRgt_UEZHB6UewuMe8aX_w5_LVDkZkTzGQll3nUm0KCEru0wRB-N2wI5BJnWYu2Cr_hKeD-J-Y8VzbShxWa-NBwoiNA4ze0iXFyWN22YF6vReZggvutLJYTM8do4mIgwLwMMMbImi-Yc49J8-JYlnpA1MgZ_d-ZKjxfdEwYvHhibXQsk-ad0m-BHg2TNGyGEdib3Q"/>
+<img class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Close-up headshot of an Asian female UX researcher in bright casual work attire against clean aesthetic studio backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB60M9dFi4EhLriOIOBZ6cX3IWF05LHTzlG34vH42DZXrNetTZhQr3Rt8M-VmvG8kqNDzsNUhXdt9WhOFN1FEqxMkwOpq-FFNYouYeD5hN2msmARQfkT61YzU5E5aGN-MbFTyfsqhRnk0tTvNfs8WT7RCeJzhJhYBMzaj9yDE9fyxGwySeXUn1_ZwWiq-GZUnGLRUcA4o-e_qRlviYoRXPdYAdxUD1bdp1S7VJhGdHD"/>
+<div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-primary font-label-md text-label-md font-bold ring-2 ring-surface-container-lowest">
+            +2
+          </div>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">5 Collaborators</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Design Core Team</p>
+</div>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface-container text-primary flex items-center justify-center hover:bg-surface-container-high transition-transform active:scale-90" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+</button>
+</div>
+</section>
+<!-- Description Section -->
+<section class="mt-space-lg flex flex-col gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+<span>Description</span>
+</h3>
+<div class="bg-surface-container-lowest rounded-[20px] p-space-md shadow-[0_8px_24px_rgba(75,69,178,0.04)]">
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+        Finalize high-fidelity wireframes, interaction specs, and component states for the FlowTask iOS application. Align design tokens and verify accessibility compliance across light and dark modes before engineering kickoff.
+      </p>
+</div>
+</section>
+<!-- Subtasks Checklist Section -->
+<section class="mt-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Subtasks</h3>
+<span class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center font-label-sm text-label-sm text-primary">5</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">checklist</span>
+<span>3 of 5 done</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-secondary rounded-full w-[60%] transition-all duration-500"></div>
+</div>
+<!-- Subtasks Stack -->
+<div class="flex flex-col gap-2 mt-space-xs">
+<!-- Item 1 (Done) -->
+<div class="checklist-item flex items-center gap-3 p-3.5 rounded-[18px] bg-surface-container-lowest transition-all hover:bg-surface-container-low shadow-[0_4px_16px_rgba(75,69,178,0.03)] cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-[#34C759] text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-body-md text-body-md text-on-surface-variant line-through truncate">Audit typography scale &amp; color contrast</p>
+</div>
+<span class="font-label-sm text-label-sm text-outline shrink-0">Done</span>
+</div>
+<!-- Item 2 (Done) -->
+<div class="checklist-item flex items-center gap-3 p-3.5 rounded-[18px] bg-surface-container-lowest transition-all hover:bg-surface-container-low shadow-[0_4px_16px_rgba(75,69,178,0.03)] cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-[#34C759] text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-body-md text-body-md text-on-surface-variant line-through truncate">Draft mobile navigation and tab bar components</p>
+</div>
+<span class="font-label-sm text-label-sm text-outline shrink-0">Done</span>
+</div>
+<!-- Item 3 (Done) -->
+<div class="checklist-item flex items-center gap-3 p-3.5 rounded-[18px] bg-surface-container-lowest transition-all hover:bg-surface-container-low shadow-[0_4px_16px_rgba(75,69,178,0.03)] cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-[#34C759] text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-body-md text-body-md text-on-surface-variant line-through truncate">Review onboarding carousel illustrations</p>
+</div>
+<span class="font-label-sm text-label-sm text-outline shrink-0">Done</span>
+</div>
+<!-- Item 4 (Pending) -->
+<div class="checklist-item flex items-center gap-3 p-3.5 rounded-[18px] bg-surface-container-lowest transition-all hover:bg-surface-container-low shadow-[0_4px_16px_rgba(75,69,178,0.03)] cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<div class="w-3.5 h-3.5 rounded-full bg-surface-container-lowest"></div>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-body-md text-body-md text-on-surface font-semibold truncate">Export iconography set and SVG assets</p>
+</div>
+<img class="w-6 h-6 rounded-full object-cover shrink-0" data-alt="Portrait avatar icon of a creative graphic designer in bright studio portrait photography, gentle warm lighting, smiling softly" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCO1DR_C9qV6nuIrNt63WGo6pv37xO8NrdnlPw-w5hDzuLq50bWWK8k86YRm39gB0qCeMq-npQWvKdZ0IQ-swDiRyVyLoIrY2HC8Xx4wCZCP8az3DydzQ4QL4jPLPl1xFcBDDs6IPyEhl8sfuao0CLYLzhN3eQS59707cNG4uCFWj2-1fpX0CfoNrnbs83kDbTj8E5mMzHsht7siKXcNsZ7AhJZAZk3Lc9gOy_kV2xo"/>
+</div>
+<!-- Item 5 (Pending) -->
+<div class="checklist-item flex items-center gap-3 p-3.5 rounded-[18px] bg-surface-container-lowest transition-all hover:bg-surface-container-low shadow-[0_4px_16px_rgba(75,69,178,0.03)] cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<div class="w-3.5 h-3.5 rounded-full bg-surface-container-lowest"></div>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-body-md text-body-md text-on-surface font-semibold truncate">Handoff prototype for engineering QA</p>
+</div>
+<img class="w-6 h-6 rounded-full object-cover shrink-0" data-alt="Small round professional headshot of tech product manager in minimalist lighting, smiling and approachable demeanor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPmvqkzdbl60JVBKXC1WoOB0EnNP6gBFZSerLMtF7g1K9rjbZEXMNA0gonjSQktcnSlnQrTpAMzxkXlgLTkdzgqmfGQklRao5q8-p19FsV77WwoDdyA9DXJ5Gel_1wZYVTy8LEiYBckOdszH0VVHQIId7J3IFrsa60pp8BV0PTx-QmpVmUTe-YW_IpWL0SpJkFvpVKnsm45gS72pyGjmldFRjr-C4IqsVjszPKNnFe"/>
+</div>
+</div>
+<!-- Add Subtask Pill Action -->
+<button class="w-full mt-1 py-3 px-4 rounded-[18px] bg-surface-container text-primary font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-surface-container-high active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Add New Subtask</span>
+</button>
+</section>
+<!-- Attachments Section -->
+<section class="mt-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Attachments</h3>
+<span class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center font-label-sm text-label-sm text-primary">3</span>
+</div>
+<button class="font-label-md text-label-md text-primary flex items-center gap-1 hover:opacity-80" type="button">
+<span class="material-symbols-outlined text-[16px]">upload_file</span>
+<span>Upload</span>
+</button>
+</div>
+<!-- Horizontal Scrolling Thumbnails -->
+<div class="flex gap-space-sm overflow-x-auto pb-2 -mx-margin px-margin no-scrollbar">
+<!-- File 1: Figma -->
+<div class="w-44 shrink-0 bg-surface-container-lowest p-3 rounded-[20px] shadow-[0_8px_20px_rgba(75,69,178,0.05)] flex flex-col gap-2.5">
+<div class="w-full h-24 rounded-[14px] bg-primary/10 flex items-center justify-center relative overflow-hidden">
+<span class="material-symbols-outlined text-primary text-[36px]">draw</span>
+<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-[10px] font-bold uppercase">FIG</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface truncate">FlowTask_v2.fig</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">14.2 MB</p>
+</div>
+</div>
+<!-- File 2: PDF -->
+<div class="w-44 shrink-0 bg-surface-container-lowest p-3 rounded-[20px] shadow-[0_8px_20px_rgba(75,69,178,0.05)] flex flex-col gap-2.5">
+<div class="w-full h-24 rounded-[14px] bg-error-container/30 flex items-center justify-center relative overflow-hidden">
+<span class="material-symbols-outlined text-error text-[36px]">description</span>
+<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-[10px] font-bold uppercase">PDF</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface truncate">Design_Specs.pdf</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">3.8 MB</p>
+</div>
+</div>
+<!-- File 3: Image -->
+<div class="w-44 shrink-0 bg-surface-container-lowest p-3 rounded-[20px] shadow-[0_8px_20px_rgba(75,69,178,0.05)] flex flex-col gap-2.5">
+<div class="w-full h-24 rounded-[14px] overflow-hidden relative">
+<img class="w-full h-full object-cover" data-alt="High-fidelity UI design wireframe screen preview showing clean mobile dashboard cards, charts, and sleek typography layout on lavender artboard" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALZt_9Lj5Luq-cJIjmmvehen1LbUHyec0Gip-EMGGWne0D6gyKTChciiaGNhZUdxsf8zv-5Ug8YC1mpDHuD3l1fJMbhHogvwBAJ-CspAToM2dynAOqT0133v66yH_kvXmiW6rWBcmJaT-4Y1D_0jF7JAGIn87nuR1aN0SF8hLcGNV4JQBORNkoTXbGkMt9G4yET5XLPn2P8SR7qup8d9XWX2SZIFkBlrIpqykh_VBa"/>
+<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-sm text-[10px] font-bold uppercase">PNG</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface truncate">Wireframes_Preview.png</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">2.1 MB</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Activity & Comments Section -->
+<section class="mt-space-lg mb-4 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Activity</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">(4)</span>
+</div>
+<button class="font-label-md text-label-md text-secondary" type="button">View all</button>
+</div>
+<!-- Comments Stack -->
+<div class="flex flex-col gap-3">
+<!-- Comment 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-[20px] shadow-[0_4px_16px_rgba(75,69,178,0.03)] flex gap-3">
+<img class="w-9 h-9 rounded-full object-cover shrink-0" data-alt="Close up warm profile portrait of creative woman smiling with sleek hair in modern loft agency office setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCOaXnaFlDig_7rjRd4EPLggGnz3bRHgDv5BN7FxXGoE2GBzmnXpB7ggavms-d2NUTaJ9tVJJOfH2mTOT8ehcwEhiynlTBPw0EROffdrs75do4lj63hpCFwX8BuZHGPEG77eboafwxgXTY9p_lmDvbU_DC7meiAsnZShH3EqPQlGkaYwkeEpwEGWIjS3Rs0F3yqlP2LhXqPYaSsob_pToSIK5A_48nABwZVcFBQh-ud"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h4 class="font-label-lg text-label-lg text-on-surface">Sarah Jenkins</h4>
+<span class="font-body-sm text-body-sm text-outline">2h ago</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-snug">
+            Added the updated tokens for the lavender background cards and verified font contrasts.
+          </p>
+</div>
+</div>
+<!-- Comment 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-[20px] shadow-[0_4px_16px_rgba(75,69,178,0.03)] flex gap-3">
+<img class="w-9 h-9 rounded-full object-cover shrink-0" data-alt="Portrait of young professional male tech lead with warm friendly expression against a clean aesthetic office interior" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC60AMmPJEB2wCNeN5FNzA9Mi41FAFT61UuN-bUQFZckGmjRXNwj8wSzqBtjJ3vFAsjUzgHgZw-pzHn8WaFrd24m-7r3qotEYQb9n2Kd0Yt4fdSoT2BI6Uz-XpJSxpwWToicEKERQYJl-6tPzArYOJfRUJfarG5_KIvdsoUZ3kFqbemYPKCElaz9LM-pbbFWWz4HRlCAOSR0t5puDFBpNDvfUoKpvZDyzaiNyplAhDM"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h4 class="font-label-lg text-label-lg text-on-surface">Alex Rivera</h4>
+<span class="font-body-sm text-body-sm text-outline">Yesterday</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-snug">
+            Looking great! Checking the iOS status bar padding and safe area margins on physical device.
+          </p>
+</div>
+</div>
+</div>
+<!-- Inline Comment Input Box -->
+<div class="mt-1 bg-surface-container-lowest p-2 rounded-full shadow-[0_6px_20px_rgba(75,69,178,0.05)] flex items-center gap-2">
+<input class="flex-1 min-w-0 px-4 bg-transparent text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none" placeholder="Write a comment or update..." type="text"/>
+<button class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 hover:bg-primary-container active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+</section>
+</div>
+<script>
+  // Simple interactive toggle for subtask checklist items to provide immediate delight
+  document.querySelectorAll('.checklist-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const textElem = item.querySelector('p');
+      const iconWrapper = item.querySelector('div:first-child');
+      const isDone = textElem.classList.contains('line-through');
+
+      if (isDone) {
+        textElem.classList.remove('line-through', 'text-on-surface-variant');
+        textElem.classList.add('text-on-surface', 'font-semibold');
+        iconWrapper.className = 'w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center shrink-0';
+        iconWrapper.innerHTML = '<div class="w-3.5 h-3.5 rounded-full bg-surface-container-lowest"></div>';
+      } else {
+        textElem.classList.add('line-through', 'text-on-surface-variant');
+        textElem.classList.remove('text-on-surface', 'font-semibold');
+        iconWrapper.className = 'w-6 h-6 rounded-full bg-[#34C759] text-on-primary flex items-center justify-center shrink-0 shadow-sm';
+        iconWrapper.innerHTML = '<span class="material-symbols-outlined text-[16px] font-bold">check</span>';
+      }
+    });
+  });
+</script></main><div class="fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-8px_24px_rgba(75,69,178,0.06)]"><div class="px-margin py-space-sm"><button class="w-full h-[52px] rounded-full bg-gradient-to-r from-primary-container to-secondary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-space-xs shadow-[0_10px_24px_rgba(75,69,178,0.35)] hover:opacity-95 active:scale-[0.99] transition-all" form="task-form" type="submit"><span class="material-symbols-outlined text-[20px]">add_task</span><span>Create Task</span></button></div></div></body></html>

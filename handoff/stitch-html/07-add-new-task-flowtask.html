@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "outline": "#777584", "on-tertiary-fixed": "#002107", "on-tertiary-fixed-variant": "#00531c", "on-primary-container": "#c7c3ff", "surface-bright": "#fcf8ff", "tertiary-fixed-dim": "#53e16f", "error-container": "#ffdad6", "on-secondary-fixed": "#130067", "secondary": "#564cc8", "outline-variant": "#c8c4d5", "tertiary": "#004918", "inverse-surface": "#2f2f3f", "on-primary-fixed": "#100069", "on-surface": "#1a1a29", "on-secondary-fixed-variant": "#3d30af", "primary": "#332b9a", "error": "#ba1a1a", "on-primary": "#ffffff", "on-tertiary-container": "#57e472", "on-primary-fixed-variant": "#3d36a3", "secondary-fixed": "#e3dfff", "on-secondary-container": "#1e0090", "on-error": "#ffffff", "tertiary-fixed": "#72fe88", "on-surface-variant": "#474553", "surface-container-lowest": "#ffffff", "primary-fixed": "#e3dfff", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "inverse-primary": "#c4c0ff", "background": "#fcf8ff", "surface-container-high": "#e9e6fb", "surface-dim": "#dad8ed", "surface": "#fcf8ff", "on-background": "#1a1a29", "surface-container-highest": "#e3e0f5", "surface-container-low": "#f5f2ff", "surface-variant": "#e3e0f5", "secondary-fixed-dim": "#c5c0ff", "surface-tint": "#5550bd", "secondary-container": "#8981ff", "primary-container": "#4b45b2", "tertiary-container": "#006323", "on-error-container": "#93000a", "primary-fixed-dim": "#c4c0ff", "surface-container": "#efecff", "inverse-on-surface": "#f2efff" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter": "1rem", "space-md": "1rem", "space-xs": "0.25rem", "margin": "1.25rem" }, fontFamily: { "label-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"] }, fontSize: { "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }], "display-lg": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500" }], "headline-lg": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.025em", "fontWeight": "800" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "500" }], "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><button aria-label="Close modal" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">close</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight text-center flex-1 mx-2 truncate">Add New Task</h1><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-32 bg-surface"><div class="flex flex-col w-full gap-space-lg">
+<form class="flex flex-col w-full gap-space-lg" id="task-form" onsubmit="event.preventDefault();">
+<!-- Title & Description Group -->
+<div class="flex flex-col gap-space-sm">
+<div class="bg-surface-container-low rounded-lg p-space-md shadow-[0_8px_24px_rgba(75,69,178,0.04)] focus-within:shadow-[0_8px_28px_rgba(75,69,178,0.1)] transition-all">
+<label class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-space-xs" for="task-title-input">Task Title</label>
+<input class="w-full bg-transparent font-headline-sm text-headline-sm text-on-surface placeholder:text-outline-variant outline-none" id="task-title-input" placeholder="e.g. Design System Architecture Review" type="text" value="Design System Architecture Review"/>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-md shadow-[0_8px_24px_rgba(75,69,178,0.04)] focus-within:shadow-[0_8px_28px_rgba(75,69,178,0.1)] transition-all">
+<label class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-space-xs" for="task-desc-input">Description</label>
+<textarea class="w-full bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline-variant outline-none resize-none" id="task-desc-input" placeholder="Add context, deliverables, guidelines, or links..." rows="3">Establish core token aliases, verify contrast compliance for dark/light themes, and synchronize typography tokens across Figma and codebase.</textarea>
+</div>
+</div>
+<!-- Category Selector -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant px-space-xs">Category</span>
+<div class="flex items-center gap-space-xs overflow-x-auto pb-space-xs no-scrollbar">
+<!-- Work (Active) -->
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-primary-fixed text-on-primary-fixed shadow-[0_4px_12px_rgba(75,69,178,0.12)] shrink-0 transition-transform active:scale-95" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-primary/20"></span>
+<span class="font-label-lg text-label-lg">Work</span>
+</button>
+<!-- Personal -->
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-low text-on-surface-variant shrink-0 hover:bg-surface-container transition-colors active:scale-95" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="font-label-lg text-label-lg">Personal</span>
+</button>
+<!-- Design -->
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-low text-on-surface-variant shrink-0 hover:bg-surface-container transition-colors active:scale-95" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-lg text-label-lg">Design</span>
+</button>
+<!-- Meeting -->
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-low text-on-surface-variant shrink-0 hover:bg-surface-container transition-colors active:scale-95" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+<span class="font-label-lg text-label-lg">Meeting</span>
+</button>
+</div>
+</div>
+<!-- Schedule & Time -->
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-md text-label-md text-on-surface-variant px-space-xs">Schedule &amp; Time</span>
+<!-- Date Picker Bar -->
+<button class="w-full flex items-center justify-between p-space-md bg-surface-container-low rounded-lg shadow-[0_8px_24px_rgba(75,69,178,0.04)] hover:bg-surface-container transition-colors active:scale-[0.99]" type="button">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">calendar_today</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Due Date</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Wednesday, Feb 15, 2025</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</button>
+<!-- Start & End Time Dual Row -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex items-center gap-space-sm p-space-md bg-surface-container-low rounded-lg shadow-[0_8px_24px_rgba(75,69,178,0.04)]">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Start</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">10:00 AM</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm p-space-md bg-surface-container-low rounded-lg shadow-[0_8px_24px_rgba(75,69,178,0.04)]">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">update</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant">End</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">11:30 AM</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Priority Control -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant px-space-xs">Priority</span>
+<div class="p-1 bg-surface-container-high rounded-full flex items-center gap-1 shadow-inner">
+<button class="flex-1 py-space-sm rounded-full text-center font-label-md text-label-md text-on-surface-variant transition-all hover:text-on-surface" type="button">Low</button>
+<button class="flex-1 py-space-sm rounded-full text-center font-label-md text-label-md text-on-surface-variant transition-all hover:text-on-surface" type="button">Medium</button>
+<button class="flex-1 py-space-sm rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg shadow-[0_4px_14px_rgba(75,69,178,0.25)] flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">priority_high</span>
+<span>High</span>
+</button>
+</div>
+</div>
+<!-- Assign Team -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Assigned Team</span>
+<span class="font-body-sm text-body-sm text-primary">3 Collaborators</span>
+</div>
+<div class="flex items-center gap-space-md p-space-md bg-surface-container-low rounded-lg shadow-[0_8px_24px_rgba(75,69,178,0.04)]">
+<!-- Avatar Stack -->
+<div class="flex items-center -space-x-2.5">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm bg-surface-container-high ring-2 ring-surface-container-low" data-alt="Close up professional portrait of a woman product designer with stylish eyeglasses and warm smile, minimalist violet aesthetic background, soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgGRsfMOL_aoyeUhn-n5OGuAV38v6yScnaPmR6gptg_PeYFt5eG0gDLmLvZmGjarYLs5RH8DPfFHT84gXfsfQFemzSUr56RnqhZk9JUmP2QWiWlJi_bT0azWDAUINwawZxTRW-LhAnMk7S0f2N11wJ5IzjT0xezMrLyTVMDIhpOtpBDAPlxfXcwDqx3sfcb2gdAaeNO8bTYmuDVAxzOyZA-rr7CEcFrFUNcl4VtSmk"/>
+<img class="w-10 h-10 rounded-full object-cover shadow-sm bg-surface-container-high ring-2 ring-surface-container-low" data-alt="Portrait of an approachable male design engineer with modern haircut, soft natural lighting, pastel lilac studio backdrop, crisp focus" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAv83NqjjEUtyoQdBGGy4VWT_JC4Mynp_BHhzdrhoMGKb5eQOw2H4pipK1nDVnuJIzm2TWtgCUGXCct94vs54LBDMTlHJ-VRUIxTUAsjqP9hJ3LJ9hcROZOpfoN_yeV_oTngrF2s0FWWC4Op2Vfw6RxaTTpZgSIqHCf76xQ8lR7o5j_PkaeZ4iHksrJX89CLoE2Fx56Y80AG_FcblLEcb9zQJ2eJk_1IMFgzTfe-RsM"/>
+<img class="w-10 h-10 rounded-full object-cover shadow-sm bg-surface-container-high ring-2 ring-surface-container-low" data-alt="Editorial headshot of a friendly creative director smiling softly, warm ambient purple and cream lighting, clean modern workplace setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqTJVeyT7OA6QVLIktICb-A5Ei9YDsDuk71u5U2Y95hibxVeoU1lVLyPjDoQbpqy2Ay-LMfcagdIO7_TUUDnRI3Ln0RLjyX7ksJXfjiQQFI1HJs_2YxTAB2XmyycN73qC7zYWX__z1zzNO61A4JmZuxpribMBPuFvk5l4VVR14PM9Be9c4WPuyJT-vvZJt1jBCRvR2tQ5BgmmyBWoQiKQsz79D8NofO-6pU_OC5mes"/>
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center font-label-sm text-label-sm text-primary ring-2 ring-surface-container-low font-bold">
+            +2
+          </div>
+</div>
+<!-- Add Button -->
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high text-primary hover:bg-primary-fixed transition-colors active:scale-95 ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span class="font-label-md text-label-md">Add</span>
+</button>
+</div>
+</div>
+<!-- Subtasks Checklist -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Subtasks (1/3)</span>
+<span class="font-label-sm text-label-sm text-secondary">33% completed</span>
+</div>
+<div class="flex flex-col gap-space-xs bg-surface-container-low rounded-lg p-space-sm shadow-[0_8px_24px_rgba(75,69,178,0.04)]">
+<!-- Subtask 1 (Completed) -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-DEFAULT bg-surface-container-lowest/60">
+<button class="w-6 h-6 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center shrink-0" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<span class="font-body-md text-body-md text-outline line-through min-w-0 flex-1 truncate">Audit color tokens and typography scale</span>
+<button aria-label="Delete subtask" class="text-outline-variant hover:text-error transition-colors p-1" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Subtask 2 (Pending) -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-DEFAULT hover:bg-surface-container-lowest/40 transition-colors">
+<button class="w-6 h-6 rounded-full bg-surface-container-highest shrink-0 flex items-center justify-center hover:bg-primary-fixed transition-colors" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+</button>
+<span class="font-body-md text-body-md text-on-surface min-w-0 flex-1 truncate">Draft component interaction specs</span>
+<button aria-label="Delete subtask" class="text-outline-variant hover:text-error transition-colors p-1" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Subtask 3 (Pending) -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-DEFAULT hover:bg-surface-container-lowest/40 transition-colors">
+<button class="w-6 h-6 rounded-full bg-surface-container-highest shrink-0 flex items-center justify-center hover:bg-primary-fixed transition-colors" type="button">
+<span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+</button>
+<span class="font-body-md text-body-md text-on-surface min-w-0 flex-1 truncate">Share prototype with engineering leads</span>
+<button aria-label="Delete subtask" class="text-outline-variant hover:text-error transition-colors p-1" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Add Subtask Inline Action -->
+<button class="flex items-center gap-space-xs px-space-sm py-space-xs text-primary hover:text-primary-container font-label-md text-label-md mt-space-xs self-start transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Add subtask</span>
+</button>
+</div>
+</div>
+<!-- Reminder Toggle -->
+<div class="flex items-center justify-between p-space-md bg-surface-container-low rounded-lg shadow-[0_8px_24px_rgba(75,69,178,0.04)] mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Set Reminder</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">15 minutes before start</span>
+</div>
+</div>
+<!-- iOS Style Toggle -->
+<button aria-checked="true" class="w-12 h-7 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors shadow-inner" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-surface-container-highest'); const k = this.querySelector('span'); k.classList.toggle('translate-x-0'); k.classList.toggle('-translate-x-5');" role="switch" type="button">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-md transition-transform transform translate-x-0"></span>
+</button>
+</div>
+</form>
+</div>
+<script>
+  // Micro-interaction for Category and Priority selectors
+  document.querySelectorAll('button[type="button"]').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      if (this.getAttribute('role') === 'switch') return;
+      // Soft touch feedback haptic simulation
+    });
+  });
+</script></main><div class="fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-8px_24px_rgba(75,69,178,0.06)]"><div class="px-margin py-space-sm"><button class="w-full h-[52px] rounded-full bg-gradient-to-r from-primary-container to-secondary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-space-xs shadow-[0_10px_24px_rgba(75,69,178,0.35)] hover:opacity-95 active:scale-[0.99] transition-all" form="task-form" type="submit"><span class="material-symbols-outlined text-[20px]">add_task</span><span>Create Task</span></button></div></div></body></html>

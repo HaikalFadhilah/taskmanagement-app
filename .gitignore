@@ -1,0 +1,14 @@
+# Generated
+figcraft-build/build.json
+__pycache__/
+*.pyc
+
+# The handoff zip duplicates handoff/ (GitHub offers "Download ZIP")
+FlowTask-handoff.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

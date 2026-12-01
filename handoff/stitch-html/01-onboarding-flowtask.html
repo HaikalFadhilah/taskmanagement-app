@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding - FlowTask</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            indigo: {
+              DEFAULT: '#4B45B2',
+              dark: '#3F3998',
+              light: '#6C63E0',
+            },
+            lavender: {
+              light: '#E7E8FB',
+              soft: '#DDE0FA',
+            },
+            canvasBg: '#F4F5F9',
+            darkText: '#1E1E2D',
+            mutedText: '#9B9BB0',
+            successGreen: '#34C759',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            '4xl': '32px',
+            '5xl': '40px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-color: #F4F5F9;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-0 m-0 bg-slate-100">
+
+  <!-- Mobile Device Frame (390px x 844px) -->
+  <div class="relative w-[390px] h-[844px] bg-[#F4F5F9] overflow-hidden flex flex-col justify-between shadow-2xl rounded-[48px] border-[8px] border-[#1E1E2D]/5">
+
+    <!-- Top 55% Illustration & Status Section -->
+    <div class="relative w-full h-[55%] flex flex-col pt-3 px-6 z-10">
+      
+      <!-- iOS Status Bar -->
+      <div class="w-full flex items-center justify-between text-[#1E1E2D] font-semibold text-xs tracking-tight pt-1 px-2 select-none">
+        <span class="text-[15px] font-bold">9:41</span>
+        <div class="flex items-center gap-2">
+          <!-- Cellular Signal -->
+          <svg class="w-4 h-3.5 fill-current" viewBox="0 0 16 12">
+            <rect x="0" y="8" width="2.5" height="4" rx="0.5"/>
+            <rect x="4" y="6" width="2.5" height="6" rx="0.5"/>
+            <rect x="8" y="3" width="2.5" height="9" rx="0.5"/>
+            <rect x="12" y="0" width="2.5" height="12" rx="0.5"/>
+          </svg>
+          <!-- Wifi -->
+          <svg class="w-4 h-3.5 fill-current" viewBox="0 0 16 12">
+            <path d="M8 2.5C10.7 2.5 13.1 3.6 14.9 5.3L16 4.1C13.9 2.1 11.1 0.9 8 0.9C4.9 0.9 2.1 2.1 0 4.1L1.1 5.3C2.9 3.6 5.3 2.5 8 2.5ZM8 6.3C9.7 6.3 11.2 7 12.3 8.1L13.4 6.9C12 5.5 10.1 4.7 8 4.7C5.9 4.7 4 5.5 2.6 6.9L3.7 8.1C4.8 7 6.3 6.3 8 6.3ZM8 10C8.7 10 9.3 10.6 9.3 11.3C9.3 12 8.7 12.6 8 12.6C7.3 12.6 6.7 12 6.7 11.3C6.7 10.6 7.3 10 8 10Z"/>
+          </svg>
+          <!-- Battery -->
+          <div class="flex items-center">
+            <div class="w-5 h-2.5 rounded-[3px] border-[1.5px] border-[#1E1E2D] p-0.5 flex items-center">
+              <div class="w-full h-full bg-[#1E1E2D] rounded-[1px]"></div>
+            </div>
+            <div class="w-0.5 h-1 bg-[#1E1E2D] rounded-r-sm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- App Wordmark / Top Mini Bar -->
+      <div class="w-full flex items-center justify-between mt-3 px-1">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#4B45B2] to-[#6C63E0] flex items-center justify-center text-white shadow-md shadow-indigo/20">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+          </div>
+          <span class="text-[17px] font-extrabold tracking-tight text-[#1E1E2D]">Flow<span class="text-[#4B45B2]">Task</span></span>
+        </div>
+
+        <button class="px-3 py-1 text-xs font-semibold text-[#9B9BB0] hover:text-[#4B45B2] transition-colors rounded-full bg-white/70 backdrop-blur-sm shadow-sm border border-slate-200/60">
+          Skip
+        </button>
+      </div>
+
+      <!-- Center Vector Illustration Section -->
+      <div class="flex-1 w-full flex items-center justify-center relative mt-1">
+        <!-- Soft decorative background gradients and glow -->
+        <div class="absolute w-56 h-56 rounded-full bg-gradient-to-br from-[#E7E8FB]/80 to-[#DDE0FA]/60 blur-2xl -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+        
+        <!-- Rendered Vector Illustration -->
+        <img 
+          src="https://lh3.googleusercontent.com/aida/ALJJyrCPRzkqTtLQBfZ055tNrEZ8sPV9JfKM-K_JzfrA22Ws6uRPdHwPpo9EFpvLRQSI300qHbc7BKNFPv8Sf4WCoymC_Lk7sVobnNcuuImfCc7F90JWDDz3V5dAiPlSngI1_vi76prHUhaM9s7uB4oJBq1GkvKUU2IqcXazDhmrqv7SMU-wYhdAnI8TYfPebSt8SFs_Na4MPT27zn4cH7-QWPqyJMwgN3UcZokkQXEbpTQ7" 
+          alt="Team time management vector illustration with calendar, clock and checklists"
+          class="w-full h-full max-h-[300px] object-contain drop-shadow-sm select-none"
+        />
+      </div>
+
+    </div>
+
+    <!-- Bottom 45% Indigo Rounded Card -->
+    <div class="relative w-full h-[45%] bg-[#4B45B2] rounded-t-[40px] px-8 pt-9 pb-8 text-white flex flex-col justify-between shadow-[0_-12px_32px_rgba(75,69,178,0.22)] overflow-hidden">
+      
+      <!-- Subtle Ambient Decorative Glow Orbs in Card -->
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/5 pointer-events-none blur-xl"></div>
+      <div class="absolute -left-10 bottom-0 w-36 h-36 rounded-full bg-[#6C63E0]/30 pointer-events-none blur-lg"></div>
+
+      <!-- Content Area -->
+      <div class="relative z-10 flex flex-col">
+        
+        <!-- Pagination Indicator Dots -->
+        <div class="flex items-center gap-2 mb-6">
+          <span class="w-7 h-2 bg-white rounded-full transition-all duration-300"></span>
+          <span class="w-2 h-2 bg-white/35 rounded-full"></span>
+          <span class="w-2 h-2 bg-white/35 rounded-full"></span>
+        </div>
+
+        <!-- Bold White Heading -->
+        <h1 class="text-[31px] font-extrabold leading-[1.18] tracking-tight text-white mb-3">
+          Manage your day<br/>in detail
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-[15px] font-medium leading-relaxed text-white/80 max-w-[275px]">
+          Break your task into small pieces and make it easy
+        </p>
+      </div>
+
+      <!-- Bottom Interactive Row: Circular Action Button & Helper Text -->
+      <div class="relative z-10 flex items-center justify-between pt-2">
+        <!-- Feature Highlights or Sign In link -->
+        <div class="flex flex-col">
+          <span class="text-xs text-white/60 font-medium">Step 1 of 3</span>
+          <span class="text-sm font-semibold text-white/95">Get Started</span>
+        </div>
+
+        <!-- White Circular Button with Indigo Arrow-Right -->
+        <button 
+          aria-label="Continue to next step" 
+          class="group relative w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-[0_8px_20px_rgba(30,30,45,0.25)] hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none"
+        >
+          <!-- Pulsing subtle outer ring -->
+          <div class="absolute inset-0 rounded-full border-2 border-white/40 animate-ping opacity-25"></div>
+          
+          <!-- Indigo Arrow Right Icon -->
+          <svg class="w-7 h-7 text-[#4B45B2] transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- iOS Home Indicator -->
+      <div class="w-full flex justify-center pt-2">
+        <div class="w-32 h-1 bg-white/30 rounded-full"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>
