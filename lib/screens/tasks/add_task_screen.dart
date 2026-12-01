@@ -133,7 +133,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   child: Stack(children: [
                     Avatar(p, size: 52, ring: false),
                     if (picked.contains(p))
-                      const Positioned(
+                      Positioned(
                         right: 0,
                         bottom: 0,
                         child: CircleAvatar(
@@ -219,7 +219,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Hapus', style: TextStyle(color: AppColors.danger))),
+              child: Text('Hapus', style: TextStyle(color: AppColors.danger))),
         ],
       ),
     );
@@ -255,7 +255,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const cats = [
+    final cats = [
       ('cat_work', 'Work', AppColors.primaryDark),
       ('cat_personal', 'Personal', AppColors.success),
       ('cat_design', 'Design', AppColors.primarySoft),
@@ -329,7 +329,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     T(DateFormat('EEEE, MMM d, yyyy').format(_date), ts(17, w800, ls: -0.02), maxLines: 1),
                   ]),
                 ),
-                const AppIcon('chevron_right', size: 22, color: AppColors.textSubtle),
+                AppIcon('chevron_right', size: 22, color: AppColors.textSubtle),
               ]),
             ),
             const SizedBox(height: 12),
@@ -445,8 +445,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                       ),
                       Tap(
                         onTap: () => setState(() => _subs.remove(s)),
-                        child: const Padding(
-                          padding: EdgeInsets.all(4),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
                           child: AppIcon('close', size: 18, color: AppColors.textSubtle),
                         ),
                       ),
@@ -468,7 +468,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                               hintText: 'Nama subtask, lalu Enter', hintStyle: ts(15, w500, color: AppColors.textSubtle)),
                         ),
                       ),
-                      Tap(onTap: _addSub, child: const AppIcon('check', size: 20, color: AppColors.primary)),
+                      Tap(onTap: _addSub, child: AppIcon('check', size: 20, color: AppColors.primary)),
                     ]),
                   ),
                 Padding(
@@ -477,7 +477,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     Tap(
                       onTap: () => setState(() => _addingSub = true),
                       child: Row(children: [
-                        const AppIcon('add_circle', size: 20, color: AppColors.primary),
+                        AppIcon('add_circle', size: 20, color: AppColors.primary),
                         const SizedBox(width: 8),
                         T('Add subtask', ts(14, w700, color: AppColors.primary)),
                       ]),
@@ -513,7 +513,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(10),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const AppIcon('delete', size: 20, color: AppColors.danger),
+                      AppIcon('delete', size: 20, color: AppColors.danger),
                       const SizedBox(width: 6),
                       T('Delete Task', ts(15, w700, color: AppColors.danger)),
                     ]),

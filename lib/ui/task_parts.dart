@@ -76,7 +76,8 @@ class OngoingCard extends StatelessWidget {
               T('${task.progressPercent}%', ts(12, w700, color: AppColors.primary)),
             ]),
             const SizedBox(height: 8),
-            ProgressTrack(task.progress, track: lavender ? Colors.white : AppColors.lavender),
+            ProgressTrack(task.progress,
+                track: lavender ? (AppColors.isDark ? AppColors.lavenderStrong : Colors.white) : AppColors.lavender),
             const SizedBox(height: 12),
             Row(children: [
               T('Team', label),
@@ -85,7 +86,7 @@ class OngoingCard extends StatelessWidget {
             ]),
             const SizedBox(height: 12),
             Row(children: [
-              const AppIcon('calendar_today', size: 16, color: AppColors.textMuted),
+              AppIcon('calendar_today', size: 16, color: AppColors.textMuted),
               const SizedBox(width: 6),
               Expanded(child: T(dueShort(task), ts(12, w700), maxLines: 1)),
             ]),
@@ -121,7 +122,7 @@ class TodayRow extends StatelessWidget {
                   maxLines: 1),
               const SizedBox(height: 8),
               Row(children: [
-                const AppIcon('schedule', size: 18, color: AppColors.primary),
+                AppIcon('schedule', size: 18, color: AppColors.primary),
                 const SizedBox(width: 10),
                 T(timeRange(task), ts(14, w500, color: AppColors.textMuted)),
                 if (task.project != null) ...[
@@ -157,20 +158,20 @@ class _PriStyle {
 
 _PriStyle _style(TaskItem t) {
   if (t.status == 'done') {
-    return const _PriStyle(AppColors.success, 'Completed', AppColors.lavenderLow, AppColors.textMuted, 'done_all',
+    return _PriStyle(AppColors.success, 'Completed', AppColors.lavenderLow, AppColors.textMuted, 'done_all',
         AppColors.lavenderLow, AppColors.textMuted,
         chipIcon: 'check_circle');
   }
   switch (t.priority) {
     case 'high':
-      return const _PriStyle(AppColors.danger, 'High Priority', AppColors.dangerSoft, AppColors.danger, 'schedule',
+      return _PriStyle(AppColors.danger, 'High Priority', AppColors.dangerSoft, AppColors.danger, 'schedule',
           AppColors.dangerSoft, AppColors.danger,
           dot: AppColors.danger);
     case 'low':
-      return const _PriStyle(AppColors.priorityLow, 'Low Priority', AppColors.lavenderLow, AppColors.textMuted,
+      return _PriStyle(AppColors.priorityLow, 'Low Priority', AppColors.lavenderLow, AppColors.textMuted,
           'calendar_today', AppColors.lavenderLow, AppColors.textMuted);
     default:
-      return const _PriStyle(AppColors.primary, 'Medium Priority', AppColors.lavender, AppColors.primary,
+      return _PriStyle(AppColors.primary, 'Medium Priority', AppColors.lavender, AppColors.primary,
           'calendar_today', AppColors.lavenderLow, AppColors.textMuted);
   }
 }
@@ -250,7 +251,7 @@ class TaskCard extends StatelessWidget {
                 AvatarStack(task.assignees.take(2).toList(),
                     size: 30, extra: extraCount(task.assignees, 2), extraBg: AppColors.lavender),
                 const SizedBox(width: 6),
-                const AppIcon('chevron_right', size: 20, color: AppColors.textSubtle),
+                AppIcon('chevron_right', size: 20, color: AppColors.textSubtle),
               ]),
             ]),
           ),

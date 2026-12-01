@@ -102,7 +102,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                 const SizedBox(height: 4),
                 Row(children: [
                   Container(
-                      width: 7, height: 7, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
+                      width: 7, height: 7, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
                   const SizedBox(width: 8),
                   Flexible(
                     child: T('$active tasks active • $doneToday completed today',
@@ -123,7 +123,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 decoration: cardDeco(radius: 999),
                 child: Row(children: [
-                  const AppIcon('search', size: 22, color: AppColors.textSubtle),
+                  AppIcon('search', size: 22, color: AppColors.textSubtle),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
@@ -146,7 +146,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                   if (_search.text.isNotEmpty)
                     Tap(
                       onTap: () => setState(_search.clear),
-                      child: const AppIcon('close', size: 18, color: AppColors.textSubtle),
+                      child: AppIcon('close', size: 18, color: AppColors.textSubtle),
                     ),
                 ]),
               ),

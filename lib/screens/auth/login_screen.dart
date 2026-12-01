@@ -92,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
               T('FLOWTASK', ts(12, w800, color: AppColors.primary, ls: 0.08)),
               const SizedBox(width: 8),
               Container(
-                  width: 5, height: 5, decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle)),
+                  width: 5, height: 5, decoration: BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle)),
               const SizedBox(width: 8),
               T('Workspace', ts(12, w500, color: AppColors.textMuted, ls: 0.04)),
             ]),
@@ -160,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Tap(
                     onTap: () => comingSoon(context, 'Face ID'),
                     child: Row(children: [
-                      const AppIcon('face', size: 20, color: AppColors.primary),
+                      AppIcon('face', size: 20, color: AppColors.primary),
                       const SizedBox(width: 6),
                       T('Face ID', ts(14, w700, color: AppColors.primary)),
                     ]),

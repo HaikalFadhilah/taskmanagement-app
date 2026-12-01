@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
@@ -26,11 +27,21 @@ class FlowTaskApp extends StatelessWidget {
       child: AnimatedBuilder(
         animation: appState,
         builder: (context, _) {
+          final dark = appState.currentUser?.theme == 'dark';
+          SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+            statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+            systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+          ));
           return MaterialApp(
             title: 'FlowTask',
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(),
-            home: kShots ? _shot(appState) : _home(appState),
+            theme: dark ? AppTheme.dark() : AppTheme.light(),
+            home: KeyedSubtree(
+              key: ValueKey(dark),
+              child: kShots ? _shot(appState) : _home(appState),
+            ),
           );
         },
       ),

@@ -11,16 +11,17 @@ import 'motion.dart';
 /// Text style helper. [ls] is letter-spacing as a fraction of the size
 /// (-0.02 == "-2%"), [lh] is the line height in px.
 TextStyle ts(double size, FontWeight weight,
-    {Color color = AppColors.text, double ls = 0, double? lh, TextDecoration? deco}) {
+    {Color? color, double ls = 0, double? lh, TextDecoration? deco}) {
+  final c = color ?? AppColors.text;
   return TextStyle(
     fontFamily: 'PlusJakartaSans',
     fontSize: size,
     fontWeight: weight,
-    color: color,
+    color: c,
     letterSpacing: ls * size,
     height: lh == null ? null : lh / size,
     decoration: deco,
-    decorationColor: color,
+    decorationColor: c,
   );
 }
 
@@ -51,22 +52,22 @@ class T extends StatelessWidget {
 class AppIcon extends StatelessWidget {
   final String name;
   final double size;
-  final Color color;
-  const AppIcon(this.name, {super.key, this.size = 24, this.color = AppColors.text});
+  final Color? color;
+  const AppIcon(this.name, {super.key, this.size = 24, this.color});
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
         'assets/icons/$name.svg',
         width: size,
         height: size,
-        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(color ?? AppColors.text, BlendMode.srcIn),
       );
 }
 
 // ------------------------------------------------------------------ boxes
-BoxDecoration cardDeco({Color color = AppColors.surface, double radius = AppRadius.card, bool shadow = true}) =>
+BoxDecoration cardDeco({Color? color, double radius = AppRadius.card, bool shadow = true}) =>
     BoxDecoration(
-      color: color,
+      color: color ?? AppColors.surface,
       borderRadius: BorderRadius.circular(radius),
       boxShadow: shadow ? AppShadow.card : null,
     );
@@ -114,8 +115,8 @@ class CircleBtn extends StatelessWidget {
   final String icon;
   final double size;
   final double iconSize;
-  final Color bg;
-  final Color fg;
+  final Color? bg;
+  final Color? fg;
   final bool shadow;
   final VoidCallback? onTap;
   final bool badge;
@@ -124,8 +125,8 @@ class CircleBtn extends StatelessWidget {
       {super.key,
       this.size = 44,
       this.iconSize = 22,
-      this.bg = AppColors.surface,
-      this.fg = AppColors.text,
+      this.bg,
+      this.fg,
       this.shadow = true,
       this.onTap,
       this.badge = false,
@@ -133,6 +134,8 @@ class CircleBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bgColor = bg ?? AppColors.surface;
+    final fgColor = fg ?? AppColors.text;
     return Semantics(
       button: true,
       label: semantics ?? icon,
@@ -146,9 +149,9 @@ class CircleBtn extends StatelessWidget {
               Container(
                 width: size,
                 height: size,
-                decoration: BoxDecoration(color: bg, shape: BoxShape.circle, boxShadow: shadow ? AppShadow.soft : null),
+                decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle, boxShadow: shadow ? AppShadow.soft : null),
                 alignment: Alignment.center,
-                child: AppIcon(icon, size: iconSize, color: fg),
+                child: AppIcon(icon, size: iconSize, color: fgColor),
               ),
               if (badge)
                 Positioned(
@@ -177,36 +180,40 @@ class IconTile extends StatelessWidget {
   final String icon;
   final double size;
   final double iconSize;
-  final Color bg;
-  final Color fg;
+  final Color? bg;
+  final Color? fg;
   final double? radius;
   const IconTile(this.icon,
       {super.key,
       this.size = 44,
       this.iconSize = 22,
-      this.bg = AppColors.lavender,
-      this.fg = AppColors.primary,
+      this.bg,
+      this.fg,
       this.radius});
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: bg,
-          shape: radius == null ? BoxShape.circle : BoxShape.rectangle,
-          borderRadius: radius == null ? null : BorderRadius.circular(radius!),
-        ),
-        alignment: Alignment.center,
-        child: AppIcon(icon, size: iconSize, color: fg),
-      );
+  Widget build(BuildContext context) {
+    final bgColor = bg ?? AppColors.lavender;
+    final fgColor = fg ?? AppColors.primary;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: bgColor,
+        shape: radius == null ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: radius == null ? null : BorderRadius.circular(radius!),
+      ),
+      alignment: Alignment.center,
+      child: AppIcon(icon, size: iconSize, color: fgColor),
+    );
+  }
 }
 
 /// Chip / pill with optional leading dot or icon.
 class Pill extends StatelessWidget {
   final String text;
-  final Color bg;
-  final Color fg;
+  final Color? bg;
+  final Color? fg;
   final double size;
   final FontWeight weight;
   final String? icon;
@@ -216,8 +223,8 @@ class Pill extends StatelessWidget {
   final List<BoxShadow>? shadow;
   const Pill(this.text,
       {super.key,
-      this.bg = AppColors.lavender,
-      this.fg = AppColors.primary,
+      this.bg,
+      this.fg,
       this.size = 12,
       this.weight = w700,
       this.icon,
@@ -228,13 +235,15 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bgColor = bg ?? AppColors.lavender;
+    final fgColor = fg ?? AppColors.primary;
     return Tap(
       onTap: onTap,
       child: AnimatedContainer(
         duration: motion(context, kBase),
         curve: kEase,
         padding: padding,
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999), boxShadow: shadow),
+        decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(999), boxShadow: shadow),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -243,12 +252,12 @@ class Pill extends StatelessWidget {
               const SizedBox(width: 6),
             ],
             if (icon != null) ...[
-              AppIcon(icon!, size: size + 4, color: fg),
+              AppIcon(icon!, size: size + 4, color: fgColor),
               const SizedBox(width: 6),
             ],
             AnimatedDefaultTextStyle(
               duration: motion(context, kBase),
-              style: ts(size, weight, color: fg),
+              style: ts(size, weight, color: fgColor),
               child: Text(text),
             ),
           ],
@@ -287,22 +296,23 @@ class AvatarStack extends StatelessWidget {
   final double size;
   final String? extra;
   final double overlap;
-  final Color extraBg;
+  final Color? extraBg;
   const AvatarStack(this.images,
-      {super.key, this.size = 28, this.extra, this.overlap = 10, this.extraBg = AppColors.surface});
+      {super.key, this.size = 28, this.extra, this.overlap = 10, this.extraBg});
 
   @override
   Widget build(BuildContext context) {
+    final bgColor = extraBg ?? AppColors.surface;
     final items = <Widget>[for (final i in images) Avatar(i, size: size)];
     if (extra != null) {
       items.add(Container(
         width: size + 4,
         height: size + 4,
         decoration: BoxDecoration(
-          color: extraBg,
+          color: bgColor,
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 2),
-          boxShadow: extraBg == AppColors.surface ? AppShadow.soft : null,
+          boxShadow: bgColor == AppColors.surface ? AppShadow.soft : null,
         ),
         alignment: Alignment.center,
         child: T(extra!, ts(size < 36 ? 11 : 13, w700, color: AppColors.primary)),
@@ -323,11 +333,11 @@ class AvatarStack extends StatelessWidget {
 class ProgressTrack extends StatelessWidget {
   final double value;
   final double height;
-  final Color track;
+  final Color? track;
   final Gradient? gradient;
   final Color? color;
   const ProgressTrack(this.value,
-      {super.key, this.height = 8, this.track = AppColors.lavender, this.gradient, this.color});
+      {super.key, this.height = 8, this.track, this.gradient, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -344,7 +354,7 @@ class ProgressTrack extends StatelessWidget {
       final w = v <= 0.001 ? 0.0 : (c.maxWidth * v).clamp(height, c.maxWidth);
       return Container(
         height: height,
-        decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: track ?? AppColors.lavender, borderRadius: BorderRadius.circular(999)),
         alignment: Alignment.centerLeft,
         child: Container(
           width: w.toDouble(),
@@ -562,9 +572,9 @@ class RoundCheck extends StatelessWidget {
   final double size;
   final VoidCallback? onTap;
   final bool outlined;
-  final Color doneColor;
+  final Color? doneColor;
   const RoundCheck(this.done,
-      {super.key, this.size = 26, this.onTap, this.outlined = false, this.doneColor = AppColors.success});
+      {super.key, this.size = 26, this.onTap, this.outlined = false, this.doneColor});
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -581,7 +591,7 @@ class RoundCheck extends StatelessWidget {
               width: size,
               height: size,
               decoration: BoxDecoration(
-                color: done ? doneColor : (outlined ? Colors.transparent : AppColors.lavender),
+                color: done ? (doneColor ?? AppColors.success) : (outlined ? Colors.transparent : AppColors.lavender),
                 shape: BoxShape.circle,
                 border: !done && outlined
                     ? Border.all(color: AppColors.lavenderStrong, width: 3)

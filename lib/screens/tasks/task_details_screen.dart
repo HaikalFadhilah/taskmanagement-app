@@ -145,7 +145,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 Row(children: [
                   T((task.project ?? 'FlowTask').toUpperCase(), ts(12, w800, color: AppColors.primary, ls: 0.06)),
                   const SizedBox(width: 8),
-                  Container(width: 4, height: 4, decoration: const BoxDecoration(color: AppColors.outline, shape: BoxShape.circle)),
+                  Container(width: 4, height: 4, decoration: BoxDecoration(color: AppColors.outline, shape: BoxShape.circle)),
                   const SizedBox(width: 8),
                   T('${task.subtasks.length} subtasks', ts(12, w700, color: AppColors.textMuted)),
                 ]),
@@ -218,7 +218,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 height: 50,
                 decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(18)),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const AppIcon('add_circle', size: 20, color: AppColors.primary),
+                  AppIcon('add_circle', size: 20, color: AppColors.primary),
                   const SizedBox(width: 8),
                   T('Add New Subtask', ts(14, w700, color: AppColors.primary)),
                 ]),
@@ -230,7 +230,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 trailing: Tap(
                   onTap: () => comingSoon(context, 'Upload lampiran'),
                   child: Row(children: [
-                    const AppIcon('upload_file', size: 18, color: AppColors.primary),
+                    AppIcon('upload_file', size: 18, color: AppColors.primary),
                     const SizedBox(width: 4),
                     T('Upload', ts(14, w700, color: AppColors.primary)),
                   ]),
@@ -343,7 +343,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           const SizedBox(height: 8),
           Row(children: [
             if (dot) ...[
-              Container(width: 5, height: 5, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
+              Container(width: 5, height: 5, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
               const SizedBox(width: 5),
             ],
             Flexible(child: T(sub, ts(12, w500, color: AppColors.textMuted), maxLines: 1)),
@@ -394,7 +394,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 top: 8,
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(999)),
                   child: T(kind, ts(10, w800, color: fg)),
                 ),
               ),

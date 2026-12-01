@@ -77,7 +77,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: Row(children: [
                 T('Focus Mode', ts(14, w700, color: AppColors.primary)),
                 const SizedBox(width: 6),
-                const AppIcon('tune', size: 18, color: AppColors.primary),
+                AppIcon('tune', size: 18, color: AppColors.primary),
               ]),
             ),
           ]),
@@ -236,7 +236,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           padding: const EdgeInsets.all(16),
           decoration: cardDeco(color: AppColors.lavenderLow, shadow: false),
           child: Row(children: [
-            const CircleBtn('bolt', bg: AppColors.surface, fg: AppColors.primary, shadow: false),
+            CircleBtn('bolt', bg: AppColors.surface, fg: AppColors.primary, shadow: false),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -269,7 +269,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _gapRow(int h, {String? note}) => Row(children: [
         _timeLabel(h, strong: false),
         const SizedBox(width: 10),
-        Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.lavenderStrong, shape: BoxShape.circle)),
+        Container(width: 9, height: 9, decoration: BoxDecoration(color: AppColors.lavenderStrong, shape: BoxShape.circle)),
         const SizedBox(width: 10),
         Expanded(child: Container(height: 1, color: AppColors.lavenderStrong)),
         if (note != null) ...[const SizedBox(width: 10), T(note, ts(12, w500, color: AppColors.textSubtle))],
@@ -282,10 +282,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final chip = t.project ?? 'Task';
     Widget footer;
     if (upNext) {
-      footer = const Pill('Up Next',
-          bg: AppColors.surface, dot: AppColors.primary, padding: EdgeInsets.symmetric(vertical: 5, horizontal: 12));
+      footer = Pill('Up Next',
+          bg: AppColors.surface, dot: AppColors.primary, padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12));
     } else if (meeting && !done) {
-      footer = const Pill('Google Meet',
+      footer = Pill('Google Meet',
           bg: AppColors.surface,
           fg: AppColors.textMuted,
           icon: 'videocam',
@@ -321,7 +321,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 const SizedBox(width: 8),
                 const Spacer(),
-                const AppIcon('schedule', size: 15, color: AppColors.primary),
+                AppIcon('schedule', size: 15, color: AppColors.primary),
                 const SizedBox(width: 4),
                 T(timeRange(t), ts(12, w700, color: AppColors.textMuted)),
               ]),

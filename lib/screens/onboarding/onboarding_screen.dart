@@ -78,7 +78,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Container(
           width: double.infinity,
           padding: EdgeInsets.fromLTRB(28, 30, 28, 22 + bottom),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -144,7 +144,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     height: 60,
                     decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: AppShadow.fab),
                     alignment: Alignment.center,
-                    child: const AppIcon('arrow_forward', size: 26, color: AppColors.primary),
+                    child: AppIcon('arrow_forward', size: 26, color: AppColors.primary),
                   ),
                 ),
               ),

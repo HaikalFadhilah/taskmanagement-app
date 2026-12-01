@@ -13,6 +13,10 @@ import 'tasks/my_tasks_screen.dart';
 /// Height of the bottom nav without the device inset (design: 84).
 const double kNavHeight = 84;
 
+/// Last tab, kept across a full palette rebuild (dark-mode toggle recreates
+/// the shell so every widget picks up the new colours).
+int _lastTab = 0;
+
 class MainShell extends StatefulWidget {
   final int initialIndex;
   const MainShell({super.key, this.initialIndex = 0});
@@ -22,9 +26,15 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  late int _index = widget.initialIndex;
+  late int _index;
   String _taskFilter = 'all';
   int _searchRequest = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialIndex != 0 ? widget.initialIndex : _lastTab;
+  }
 
   void _openAddTask() => Navigator.of(context).push(sheetRoute(const AddTaskScreen()));
 
@@ -34,15 +44,15 @@ class _MainShellState extends State<MainShell> {
     final screens = [
       HomeScreen(
         onSeeMore: () => setState(() {
-          _index = 2;
+          _index = _lastTab = 2;
           _taskFilter = 'all';
         }),
         onSeeOngoing: () => setState(() {
-          _index = 2;
+          _index = _lastTab = 2;
           _taskFilter = 'in_progress';
         }),
         onOpenSearch: () => setState(() {
-          _index = 2;
+          _index = _lastTab = 2;
           _taskFilter = 'all';
           _searchRequest++;
         }),
@@ -64,7 +74,9 @@ class _MainShellState extends State<MainShell> {
           left: 0,
           right: 0,
           bottom: 0,
-          child: AppBottomNav(index: _index, onTap: (i) => setState(() => _index = i)),
+          child: AppBottomNav(index: _index, onTap: (i) => setState(() {
+            _index = _lastTab = i;
+          })),
         ),
         Positioned(
           right: 20,

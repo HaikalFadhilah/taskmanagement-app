@@ -36,7 +36,7 @@ class ProfileScreen extends StatelessWidget {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Log Out', style: TextStyle(color: AppColors.danger))),
+              child: Text('Log Out', style: TextStyle(color: AppColors.danger))),
         ],
       ),
     );
@@ -239,9 +239,9 @@ class ProfileScreen extends StatelessWidget {
           ...trailing,
           if (trailing.isNotEmpty && chevron) const SizedBox(width: 10),
           if (danger)
-            const AppIcon('arrow_forward', size: 20, color: AppColors.danger)
+            AppIcon('arrow_forward', size: 20, color: AppColors.danger)
           else if (chevron)
-            const AppIcon('chevron_right', size: 20, color: AppColors.textSubtle),
+            AppIcon('chevron_right', size: 20, color: AppColors.textSubtle),
         ]),
       ),
     );
