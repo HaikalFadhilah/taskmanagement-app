@@ -3,192 +3,298 @@ import 'package:flutter/material.dart';
 import '../../services/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_tokens.dart';
+import '../../ui/kit.dart';
+import '../../ui/motion.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final user = state.currentUser;
-    final tasks = state.tasks;
-    if (user == null) return const SizedBox.shrink();
-
-    final completed = tasks.where((t) => t.status == 'done').length;
-    final inProgress = tasks.where((t) => t.status == 'in_progress').length;
-    final projects = tasks.map((t) => t.project).whereType<String>().where((p) => p.trim().isNotEmpty).toSet().length;
-    final week = _weekCounts(tasks);
-
-    return SafeArea(
-      bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
-        children: [
-          const Center(child: Text('Profile', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.text))),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(28), boxShadow: AppShadow.card),
-            child: Column(children: [
-              Stack(children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.gradientPrimary),
-                  child: const CircleAvatar(radius: 48, backgroundImage: AssetImage('assets/images/home-01.jpg')),
-                ),
-                Positioned(right: 4, bottom: 4, child: Container(width: 18, height: 18, decoration: BoxDecoration(color: AppColors.success, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)))),
-              ]),
-              const SizedBox(height: 16),
-              Text(user.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.text)),
-              const SizedBox(height: 4),
-              Text(user.email, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textMuted)),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => _editProfile(context, state, user.name),
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Edit Profile'),
-                style: OutlinedButton.styleFrom(foregroundColor: AppColors.primary, side: const BorderSide(color: AppColors.lavenderStrong), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99))),
-              ),
-            ]),
-          ),
-          const SizedBox(height: 16),
-          Row(children: [
-            Expanded(child: _stat('Completed', '$completed', Icons.task_alt_rounded)),
-            const SizedBox(width: 12),
-            Expanded(child: _stat('In Progress', '$inProgress', Icons.timelapse_rounded)),
-            const SizedBox(width: 12),
-            Expanded(child: _stat('Projects', '$projects', Icons.folder_copy_outlined)),
-          ]),
-          const SizedBox(height: 20),
-          _weeklyCard(week),
-          const SizedBox(height: 20),
-          _group('ACCOUNT & APP', [
-            _row(Icons.person_outline_rounded, 'Account Settings', trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle), onTap: () => _editProfile(context, state, user.name)),
-            _row(Icons.notifications_none_rounded, 'Notifications', trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle), onTap: () => _soon(context, 'Notifikasi')),
-            _row(Icons.dark_mode_outlined, 'Appearance', trailing: Switch(value: user.theme == 'dark', activeTrackColor: AppColors.primary, onChanged: (v) => state.setTheme(v ? 'dark' : 'light')), onTap: () => state.setTheme(user.theme == 'dark' ? 'light' : 'dark')),
-          ]),
-          const SizedBox(height: 16),
-          _group('SUPPORT & TRUST', [
-            _row(Icons.security_outlined, 'Privacy & Security', trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle), onTap: () => _soon(context, 'Privasi & keamanan')),
-            _row(Icons.help_outline_rounded, 'Help & Support', trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle), onTap: () => _soon(context, 'Bantuan')),
-            _row(Icons.logout_rounded, 'Log Out', iconBg: AppColors.dangerSoft, iconColor: AppColors.danger, textColor: AppColors.danger, trailing: const Icon(Icons.arrow_forward_rounded, color: AppColors.danger), onTap: () async {
-              Navigator.of(context).popUntil((r) => r.isFirst);
-              await state.logout();
-            }),
-          ]),
-          const SizedBox(height: 24),
-          const Center(child: Text('FlowTask v1.0.0', style: TextStyle(fontSize: 12, color: AppColors.textSubtle, fontWeight: FontWeight.w500))),
-          const SizedBox(height: 4),
-          const Center(child: Text('Crafted for tranquil focus', style: TextStyle(fontSize: 11, color: AppColors.textSubtle))),
-        ],
-      ),
-    );
-  }
-
-  Widget _stat(String label, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), boxShadow: AppShadow.card),
-      child: Column(children: [
-        Container(width: 32, height: 32, decoration: const BoxDecoration(color: AppColors.lavender, shape: BoxShape.circle), child: Icon(icon, size: 18, color: AppColors.primary)),
-        const SizedBox(height: 8),
-        Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.primary)),
-        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted)),
-      ]),
-    );
-  }
-
-  Widget _weeklyCard(List<int> counts) {
-    final max = counts.fold<int>(1, (a, b) => b > a ? b : a);
-    const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(28), boxShadow: AppShadow.card),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Weekly Productivity', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.text)),
-            SizedBox(height: 2),
-            Text('Tasks completed this week', style: TextStyle(fontSize: 13, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
-          ])),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(99)), child: const Text('+18%', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF166534)))),
-        ]),
-        const SizedBox(height: 20),
-        SizedBox(
-          height: 140,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (i) {
-            final v = counts[i];
-            final h = (v / max) * 90 + 10;
-            final highlight = v == max && v > 0;
-            return Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-              Text('$v', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textSubtle)),
-              const SizedBox(height: 6),
-              Container(width: 22, height: h, decoration: BoxDecoration(gradient: highlight ? AppColors.gradientPrimaryVertical : null, color: highlight ? null : AppColors.lavender, borderRadius: BorderRadius.circular(99))),
-              const SizedBox(height: 8),
-              Text(days[i], style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: highlight ? AppColors.primary : AppColors.textSubtle)),
-            ]));
-          })),
-        ),
-      ]),
-    );
-  }
-
-  Widget _group(String title, List<Widget> children) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(left: 8, bottom: 8), child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8))),
-      Container(decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(24), boxShadow: AppShadow.card), child: Column(children: children)),
-    ]);
-  }
-
-  Widget _row(IconData icon, String label, {Widget? trailing, VoidCallback? onTap, Color? iconBg, Color? iconColor, Color? textColor}) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(children: [
-          Container(width: 42, height: 42, decoration: BoxDecoration(color: iconBg ?? AppColors.lavender, shape: BoxShape.circle), child: Icon(icon, color: iconColor ?? AppColors.primary, size: 20)),
-          const SizedBox(width: 12),
-          Expanded(child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: textColor ?? AppColors.text))),
-          ?trailing,
-        ]),
-      ),
-    );
-  }
-
-  void _soon(BuildContext context, String what) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$what segera hadir')));
-  }
-
-  Future<void> _editProfile(BuildContext context, dynamic state, String currentName) async {
-    final ctrl = TextEditingController(text: currentName);
+  Future<void> _editName(BuildContext context) async {
+    final state = AppScope.read(context);
+    final c = TextEditingController(text: state.currentUser?.name ?? '');
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Edit Profile'),
-        content: TextField(controller: ctrl, decoration: const InputDecoration(labelText: 'Name')),
+        content: TextField(controller: c, autofocus: true, decoration: const InputDecoration(labelText: 'Nama')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Simpan')),
         ],
       ),
     );
     if (name != null && name.isNotEmpty) await state.updateProfile(name: name);
   }
 
-  static List<int> _weekCounts(List tasks) {
+  Future<void> _logout(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Log Out?'),
+        content: const Text('Kamu harus login lagi untuk membuka task.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Log Out', style: TextStyle(color: AppColors.danger))),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) await AppScope.read(context).logout();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final user = state.currentUser;
+    final tasks = state.tasks;
+    final completions = state.completions;
+    final completed = completions.length;
+    final inProgress = tasks.where((t) => t.status == 'in_progress').length;
+    final projects = tasks.map((t) => t.project).whereType<String>().toSet().length;
     final now = DateTime.now();
-    final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
-    final counts = List<int>.filled(7, 0);
-    for (final t in tasks) {
-      final c = t.completedAt;
-      if (c == null) continue;
-      final d = DateTime.tryParse(c);
-      if (d == null) continue;
-      final day = DateTime(d.year, d.month, d.day);
-      final diff = day.difference(monday).inDays;
-      if (diff >= 0 && diff < 7) counts[diff]++;
+    final todayKey = DateTime(now.year, now.month, now.day);
+    String key(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    // reminders still to come today
+    final reminders = tasks
+        .where((t) => t.reminderMinutes != null && t.status != 'done' && t.date == key(todayKey))
+        .length;
+
+    // productivity over the last 7 days (oldest first), compared with the 7 before
+    final week = List.filled(7, 0);
+    var last = 0;
+    for (final c in completions) {
+      final ago = todayKey.difference(DateTime(c.year, c.month, c.day)).inDays;
+      if (ago >= 0 && ago < 7) week[6 - ago]++;
+      if (ago >= 7 && ago < 14) last++;
     }
-    return counts;
+    final days = [for (var i = 6; i >= 0; i--) todayKey.subtract(Duration(days: i))];
+    final total = week.fold(0, (a, b) => a + b);
+    final change = last == 0 ? (total > 0 ? 100 : 0) : ((total - last) * 100 / last).round();
+    final dark = user?.theme == 'dark';
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 40 + 84 + MediaQuery.paddingOf(context).bottom),
+        children: stagger([
+          // ---- profile card
+          Container(
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 26),
+            decoration: cardDeco(radius: 32),
+            child: Stack(children: [
+              Positioned(
+                right: 0,
+                top: 0,
+                child: CircleBtn('tune',
+                    size: 40, iconSize: 20, bg: AppColors.lavender, fg: AppColors.primary, shadow: false,
+                    onTap: () => comingSoon(context, 'Pengaturan profil')),
+              ),
+              Center(
+                child: Column(children: [
+                  SizedBox(
+                    width: 104,
+                    height: 104,
+                    child: Stack(children: [
+                      Container(
+                        margin: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.primarySoft, width: 3),
+                          image: DecorationImage(
+                              image: avatarImage(user?.avatar ?? 'home-02.jpg'), fit: BoxFit.cover),
+                        ),
+                      ),
+                      Positioned(
+                        left: 80,
+                        top: 78,
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: AppColors.success,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 3),
+                          ),
+                        ),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(height: 12),
+                  T(user?.name ?? 'User', ts(22, w800, ls: -0.02), align: TextAlign.center),
+                  const SizedBox(height: 12),
+                  T(user?.email ?? '', ts(14, w500, color: AppColors.textMuted)),
+                  const SizedBox(height: 12),
+                  Pill('Edit Profile',
+                      icon: 'edit',
+                      size: 14,
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
+                      onTap: () => _editName(context)),
+                ]),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 22),
+          // ---- stats
+          Row(children: [
+            for (final s in [
+              ('task_alt', '$completed', 'Completed'),
+              ('timelapse', '$inProgress', 'In Progress'),
+              ('folder_copy', '$projects', 'Projects'),
+            ]) ...[
+              if (s.$3 != 'Completed') const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                  decoration: cardDeco(radius: 22),
+                  child: Column(children: [
+                    IconTile(s.$1, size: 38, iconSize: 20),
+                    const SizedBox(height: 6),
+                    CountUp(int.parse(s.$2), ts(28, w800, color: AppColors.primary, ls: -0.03)),
+                    const SizedBox(height: 6),
+                    T(s.$3, ts(12, w600, color: AppColors.textMuted)),
+                  ]),
+                ),
+              ),
+            ],
+          ]),
+          const SizedBox(height: 22),
+          // ---- weekly chart
+          Container(
+            padding: const EdgeInsets.all(22),
+            decoration: cardDeco(radius: AppRadius.cardLg),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    T('Weekly Productivity', ts(18, w800, ls: -0.02)),
+                    const SizedBox(height: 2),
+                    T('Focus consistency index', ts(13, w500, color: AppColors.textMuted)),
+                  ]),
+                ),
+                Pill('${change >= 0 ? '+' : ''}$change%',
+                    bg: change >= 0 ? const Color(0xFFDCFCE7) : AppColors.dangerSoft,
+                    fg: change >= 0 ? const Color(0xFF166534) : AppColors.danger,
+                    icon: 'trending_up',
+                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10)),
+              ]),
+              const SizedBox(height: 16),
+              _Chart(week, days),
+            ]),
+          ),
+          const SizedBox(height: 22),
+          _group('Account & App', [
+            _row('person', 'Account Settings', onTap: () => comingSoon(context, 'Account Settings')),
+            _row('notifications', 'Notifications',
+                trailing: [Pill('$reminders active', size: 12, padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10))],
+                onTap: () => comingSoon(context, 'Pengaturan notifikasi')),
+            _row('dark_mode', 'Appearance',
+                chevron: false,
+                trailing: [
+                  T(dark ? 'Dark' : 'Light', ts(13, w500, color: AppColors.textMuted)),
+                  const SizedBox(width: 10),
+                  Toggle(dark, onChanged: (v) => state.setTheme(v ? 'dark' : 'light')),
+                ]),
+            _row('label', 'Categories & Tags', onTap: () => comingSoon(context, 'Categories & Tags')),
+          ]),
+          const SizedBox(height: 22),
+          _group('Support & Trust', [
+            _row('security', 'Privacy & Security', onTap: () => comingSoon(context, 'Privacy & Security')),
+            _row('help', 'Help & Support', onTap: () => comingSoon(context, 'Help & Support')),
+            _row('logout', 'Log Out', danger: true, onTap: () => _logout(context)),
+          ]),
+          const SizedBox(height: 22),
+          Center(child: T('FlowTask v1.0.0', ts(12, w600, color: AppColors.textMuted))),
+          const SizedBox(height: 2),
+          Center(child: T('Crafted for tranquil focus', ts(12, w500, color: AppColors.textSubtle))),
+        ]),
+      ),
+    );
+  }
+
+  Widget _group(String title, List<Widget> rows) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        T(title.toUpperCase(), ts(12, w800, color: AppColors.textMuted, ls: 0.08)),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 18),
+          decoration: cardDeco(radius: AppRadius.cardLg),
+          child: Column(children: rows),
+        ),
+      ]);
+
+  Widget _row(String icon, String label,
+      {List<Widget> trailing = const [], bool chevron = true, bool danger = false, VoidCallback? onTap}) {
+    return Tap(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(children: [
+          IconTile(icon,
+              size: 42,
+              iconSize: 20,
+              bg: danger ? AppColors.dangerSoft : AppColors.lavender,
+              fg: danger ? AppColors.danger : AppColors.primary),
+          const SizedBox(width: 14),
+          Expanded(child: T(label, ts(16, w600, color: danger ? AppColors.danger : AppColors.text))),
+          ...trailing,
+          if (trailing.isNotEmpty && chevron) const SizedBox(width: 10),
+          if (danger)
+            const AppIcon('arrow_forward', size: 20, color: AppColors.danger)
+          else if (chevron)
+            const AppIcon('chevron_right', size: 20, color: AppColors.textSubtle),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Chart extends StatelessWidget {
+  final List<int> week;
+  final List<DateTime> days;
+  const _Chart(this.week, this.days);
+
+  @override
+  Widget build(BuildContext context) {
+    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final labels = [for (final d in days) letters[d.weekday - 1]];
+    final max = week.fold(0, (a, b) => a > b ? a : b);
+    final sorted = [...week]..sort();
+    final topTwo = max == 0 ? <int>{} : {for (var i = 0; i < 7; i++) if (week[i] > 0 && week[i] >= sorted[5]) i};
+    return SizedBox(
+      height: 190,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (var i = 0; i < 7; i++)
+            Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+              if (topTwo.contains(i)) ...[
+                Pill('${week[i]} ${week[i] == 1 ? 'task' : 'tasks'}',
+                    bg: AppColors.primary,
+                    fg: Colors.white,
+                    size: 10,
+                    padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 7)),
+                const SizedBox(height: 8),
+              ],
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: max == 0 ? 40 : 40 + 90 * week[i] / max),
+                duration: motion(context, Duration(milliseconds: 600 + i * 60)),
+                curve: kEase,
+                builder: (context, h, _) => Container(
+                  width: 34,
+                  height: h,
+                  decoration: BoxDecoration(
+                    gradient: topTwo.contains(i) ? AppColors.gradientPrimaryVertical : null,
+                    color: topTwo.contains(i) ? null : AppColors.lavender,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              T(labels[i], ts(12, topTwo.contains(i) ? w700 : w600, color: topTwo.contains(i) ? AppColors.primary : AppColors.textMuted)),
+            ]),
+        ],
+      ),
+    );
   }
 }

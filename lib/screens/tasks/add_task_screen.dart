@@ -5,7 +5,20 @@ import '../../models/task.dart';
 import '../../services/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_tokens.dart';
-import '../../widgets/primary_button.dart';
+import '../../ui/kit.dart';
+import '../../ui/motion.dart';
+
+const kTeamPhotos = [
+  'assets/images/s07-00.jpg',
+  'assets/images/s07-01.jpg',
+  'assets/images/s07-02.jpg',
+  'assets/images/home-03.jpg',
+  'assets/images/home-04.jpg',
+  'assets/images/home-05.jpg',
+  'assets/images/home-06.jpg',
+  'assets/images/s08-06.jpg',
+  'assets/images/s08-07.jpg',
+];
 
 class AddTaskScreen extends StatefulWidget {
   final String? editTaskId;
@@ -18,309 +31,499 @@ class AddTaskScreen extends StatefulWidget {
 class _AddTaskScreenState extends State<AddTaskScreen> {
   final _title = TextEditingController();
   final _desc = TextEditingController();
-  final _project = TextEditingController();
-  String? _categoryId;
-  DateTime _date = DateTime.now();
-  TimeOfDay? _start;
-  TimeOfDay? _end;
-  String _priority = 'medium';
-  final List<String> _assignees = [];
-  final List<_SubtaskDraft> _subtasks = [];
-  bool _reminder = false;
-  bool _loaded = false;
-  String? _error;
+  final _newSub = TextEditingController();
+  String _category = 'cat_work';
+  late DateTime _date;
+  TimeOfDay _start = const TimeOfDay(hour: 10, minute: 0);
+  TimeOfDay _end = const TimeOfDay(hour: 11, minute: 30);
+  String _priority = 'high';
+  List<String> _team = kTeamPhotos.take(3).toList();
+  List<Subtask> _subs = [];
+  bool _reminder = true;
+  bool _addingSub = false;
+  String? _titleError;
+  TaskItem? _editing;
 
-  static const _avatarOptions = [
-    'assets/images/home-01.jpg',
-    'assets/images/home-02.jpg',
-    'assets/images/home-03.jpg',
-    'assets/images/home-04.jpg',
-    'assets/images/home-05.jpg',
-  ];
+  bool get _isEdit => _editing != null;
 
   @override
-  void dispose() {
-    _title.dispose(); _desc.dispose(); _project.dispose();
-    for (final s in _subtasks) {
-      s.controller.dispose();
-    }
-    super.dispose();
+  void initState() {
+    super.initState();
+    _date = DateTime.now();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loaded) return;
-    _loaded = true;
-    final state = AppScope.read(context);
-    if (widget.editTaskId != null) {
-      final t = state.tasks.where((e) => e.id == widget.editTaskId).cast<TaskItem?>().firstOrNull;
+    if (widget.editTaskId != null && _editing == null) {
+      final t = AppScope.read(context).tasks.where((t) => t.id == widget.editTaskId).firstOrNull;
       if (t != null) {
+        _editing = t;
         _title.text = t.title;
         _desc.text = t.description ?? '';
-        _project.text = t.project ?? '';
-        _categoryId = t.categoryId;
-        _date = DateTime.tryParse(t.date) ?? DateTime.now();
-        _start = _parseTod(t.startTime);
-        _end = _parseTod(t.endTime);
+        _category = t.categoryId ?? _category;
+        _date = DateTime.tryParse(t.date) ?? _date;
+        _start = _parse(t.startTime) ?? _start;
+        _end = _parse(t.endTime) ?? _end;
         _priority = t.priority;
-        _assignees.addAll(t.assignees);
-        _subtasks.addAll(t.subtasks.map((s) => _SubtaskDraft(id: s.id, controller: TextEditingController(text: s.title), done: s.done)));
+        _team = List.of(t.assignees);
+        _subs = List.of(t.subtasks);
         _reminder = t.reminderMinutes != null;
       }
-    } else {
-      _assignees.add('assets/images/home-01.jpg');
     }
-  }
-
-  TimeOfDay? _parseTod(String? hm) {
-    if (hm == null || !hm.contains(':')) return null;
-    final p = hm.split(':');
-    return TimeOfDay(hour: int.tryParse(p[0]) ?? 0, minute: int.tryParse(p[1]) ?? 0);
-  }
-
-  String _fmtTod(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-  String _fmtDate(DateTime d) => DateFormat('EEEE, MMM d, yyyy').format(d);
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2020), lastDate: DateTime(2035));
-    if (picked != null) setState(() => _date = picked);
-  }
-
-  Future<void> _pickTime(bool start) async {
-    final initial = start ? (_start ?? const TimeOfDay(hour: 10, minute: 0)) : (_end ?? const TimeOfDay(hour: 11, minute: 0));
-    final picked = await showTimePicker(context: context, initialTime: initial);
-    if (picked != null) {
-      setState(() {
-        if (start) {
-          _start = picked;
-        } else {
-          _end = picked;
-        }
-      });
-    }
-  }
-
-  Future<void> _save() async {
-    setState(() => _error = null);
-    final title = _title.text.trim();
-    if (title.isEmpty) { setState(() => _error = 'Judul task wajib diisi'); return; }
-    if (_start != null && _end != null) {
-      final s = _start!.hour * 60 + _start!.minute;
-      final e = _end!.hour * 60 + _end!.minute;
-      if (e <= s) { setState(() => _error = 'Jam selesai harus setelah jam mulai'); return; }
-    }
-    final state = AppScope.read(context);
-    final now = DateTime.now().toIso8601String();
-    final userId = state.currentUser!.id;
-    final subtasks = _subtasks
-        .where((s) => s.controller.text.trim().isNotEmpty)
-        .map((s) => Subtask(id: s.id ?? state.storage.newId(), title: s.controller.text.trim(), done: s.done))
-        .toList();
-
-    TaskItem task;
-    if (widget.editTaskId != null) {
-      final old = state.tasks.firstWhere((t) => t.id == widget.editTaskId);
-      task = old.copyWith(
-        title: title,
-        description: _desc.text.trim(),
-        clearDescription: _desc.text.trim().isEmpty,
-        categoryId: _categoryId,
-        clearCategoryId: _categoryId == null,
-        project: _project.text.trim(),
-        clearProject: _project.text.trim().isEmpty,
-        priority: _priority,
-        date: DateFormat('yyyy-MM-dd').format(_date),
-        startTime: _start == null ? null : _fmtTod(_start!),
-        clearStartTime: _start == null,
-        endTime: _end == null ? null : _fmtTod(_end!),
-        clearEndTime: _end == null,
-        subtasks: subtasks,
-        assignees: List<String>.from(_assignees),
-        reminderMinutes: _reminder ? 15 : null,
-        clearReminderMinutes: !_reminder,
-        updatedAt: now,
-      );
-    } else {
-      task = TaskItem(
-        id: state.storage.newId(),
-        userId: userId,
-        title: title,
-        description: _desc.text.trim().isEmpty ? null : _desc.text.trim(),
-        categoryId: _categoryId,
-        project: _project.text.trim().isEmpty ? null : _project.text.trim(),
-        priority: _priority,
-        date: DateFormat('yyyy-MM-dd').format(_date),
-        startTime: _start == null ? null : _fmtTod(_start!),
-        endTime: _end == null ? null : _fmtTod(_end!),
-        status: 'todo',
-        subtasks: subtasks,
-        assignees: List<String>.from(_assignees),
-        reminderMinutes: _reminder ? 15 : null,
-        createdAt: now,
-        updatedAt: now,
-      );
-    }
-    await state.saveTask(state.normalizeTask(task));
-    if (mounted) Navigator.pop(context);
   }
 
   @override
+  void dispose() {
+    _title.dispose();
+    _desc.dispose();
+    _newSub.dispose();
+    super.dispose();
+  }
+
+  TimeOfDay? _parse(String? hm) {
+    if (hm == null) return null;
+    final p = hm.split(':');
+    return TimeOfDay(hour: int.tryParse(p[0]) ?? 0, minute: p.length > 1 ? int.tryParse(p[1]) ?? 0 : 0);
+  }
+
+  String _fmt(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  String _ampm(TimeOfDay t) => DateFormat('hh:mm a').format(DateTime(2000, 1, 1, t.hour, t.minute));
+  int _m(TimeOfDay t) => t.hour * 60 + t.minute;
+
+  Future<void> _pickDate() async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2035),
+    );
+    if (d != null) setState(() => _date = d);
+  }
+
+  Future<void> _pickTime(bool start) async {
+    final t = await showTimePicker(context: context, initialTime: start ? _start : _end);
+    if (t == null) return;
+    setState(() {
+      if (start) {
+        _start = t;
+        if (_m(_end) <= _m(_start)) _end = TimeOfDay(hour: (t.hour + 1) % 24, minute: t.minute);
+      } else {
+        _end = t;
+      }
+    });
+  }
+
+  Future<void> _pickTeam() async {
+    final picked = Set.of(_team);
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            T('Assign team', ts(18, w800, ls: -0.02)),
+            const SizedBox(height: 16),
+            Wrap(spacing: 14, runSpacing: 14, children: [
+              for (final p in kTeamPhotos)
+                Tap(
+                  onTap: () => setSheet(() => picked.contains(p) ? picked.remove(p) : picked.add(p)),
+                  child: Stack(children: [
+                    Avatar(p, size: 52, ring: false),
+                    if (picked.contains(p))
+                      const Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: CircleAvatar(
+                            radius: 10,
+                            backgroundColor: AppColors.primary,
+                            child: AppIcon('check', size: 14, color: Colors.white)),
+                      ),
+                  ]),
+                ),
+            ]),
+            const SizedBox(height: 20),
+            PrimaryButton('Done', icon: false, onTap: () => Navigator.pop(ctx)),
+          ]),
+        ),
+      ),
+    );
+    setState(() => _team = kTeamPhotos.where(picked.contains).toList());
+  }
+
+  void _addSub() {
+    final text = _newSub.text.trim();
+    if (text.isEmpty) {
+      setState(() => _addingSub = false);
+      return;
+    }
+    setState(() {
+      _subs.add(Subtask(id: AppScope.read(context).storage.newId(), title: text));
+      _newSub.clear();
+    });
+  }
+
+  Future<void> _save() async {
+    final title = _title.text.trim();
+    if (title.isEmpty) {
+      setState(() => _titleError = 'Judul task wajib diisi.');
+      return;
+    }
+    if (_m(_end) <= _m(_start)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Jam selesai harus setelah jam mulai.')));
+      return;
+    }
+    final state = AppScope.read(context);
+    final now = DateTime.now().toIso8601String();
+    final cats = {'cat_work': 'Work', 'cat_personal': 'Personal', 'cat_design': 'Design', 'cat_meeting': 'Meeting'};
+    final base = _editing ??
+        TaskItem(
+          id: state.storage.newId(),
+          userId: state.currentUser!.id,
+          title: title,
+          priority: _priority,
+          date: '',
+          status: 'todo',
+          createdAt: now,
+          updatedAt: now,
+        );
+    final task = base.copyWith(
+      title: title,
+      description: _desc.text.trim(),
+      clearDescription: _desc.text.trim().isEmpty,
+      categoryId: _category,
+      project: base.project ?? cats[_category],
+      priority: _priority,
+      date: DateFormat('yyyy-MM-dd').format(_date),
+      startTime: _fmt(_start),
+      endTime: _fmt(_end),
+      subtasks: _subs,
+      assignees: _team,
+      reminderMinutes: _reminder ? 15 : null,
+      clearReminderMinutes: !_reminder,
+      updatedAt: now,
+    );
+    await state.saveTask(state.normalizeTask(task));
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _delete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus task?'),
+        content: Text('"${_editing!.title}" akan dihapus permanen.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Hapus', style: TextStyle(color: AppColors.danger))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await AppScope.read(context).deleteTask(_editing!.id);
+    if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
+  // ---------------------------------------------------------------- ui
+  InputDecoration get _bare => const InputDecoration(
+        isCollapsed: true,
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+      );
+
+  Widget _fieldCard(String label, Widget child) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: cardDeco(color: AppColors.lavenderLow, shadow: false),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Overline(label),
+          const SizedBox(height: 8),
+          child,
+        ]),
+      );
+
+  Widget _whiteRow({required Widget child, VoidCallback? onTap}) => Tap(
+        onTap: onTap,
+        child: Container(padding: const EdgeInsets.all(16), decoration: cardDeco(), child: child),
+      );
+
+  @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final isEdit = widget.editTaskId != null;
-    final categories = state.categories;
+    const cats = [
+      ('cat_work', 'Work', AppColors.primaryDark),
+      ('cat_personal', 'Personal', AppColors.success),
+      ('cat_design', 'Design', AppColors.primarySoft),
+      ('cat_meeting', 'Meeting', AppColors.warning),
+    ];
+    final doneSubs = _subs.where((s) => s.done).length;
+    final pct = _subs.isEmpty ? 0 : (doneSubs * 100 / _subs.length).round();
 
     return Scaffold(
       body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-              child: Row(children: [
-                InkWell(onTap: () => Navigator.pop(context), borderRadius: BorderRadius.circular(99), child: Container(width: 44, height: 44, decoration: const BoxDecoration(color: AppColors.lavender, shape: BoxShape.circle), child: const Icon(Icons.close_rounded, color: AppColors.primary))),
-                Expanded(child: Center(child: Text(isEdit ? 'Edit Task' : 'Add New Task', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.text)))),
-                const SizedBox(width: 44),
-              ]),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-                children: [
-                  _card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _label('TASK TITLE'),
-                    TextField(controller: _title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text), decoration: const InputDecoration(hintText: 'e.g. Design System Review', filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: EdgeInsets.zero)),
-                  ])),
-                  const SizedBox(height: 12),
-                  _card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _label('DESCRIPTION'),
-                    TextField(controller: _desc, maxLines: 3, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.text), decoration: const InputDecoration(hintText: 'Add context, deliverables, or links...', filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: EdgeInsets.zero)),
-                  ])),
-                  const SizedBox(height: 12),
-                  _card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _label('PROJECT / LABEL'),
-                    TextField(controller: _project, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.text), decoration: const InputDecoration(hintText: 'e.g. Fintech Revamp', filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: EdgeInsets.zero)),
-                  ])),
-                  const SizedBox(height: 20),
-                  _section('Category'),
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 8, runSpacing: 8, children: categories.map((c) {
-                    final selected = c.id == _categoryId;
-                    return GestureDetector(
-                      onTap: () => setState(() => _categoryId = selected ? null : c.id),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(color: selected ? AppColors.primaryDark : AppColors.lavenderLow, borderRadius: BorderRadius.circular(99)),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Container(width: 8, height: 8, decoration: BoxDecoration(color: Color(int.parse(c.color.replaceFirst('#', '0xFF'))), shape: BoxShape.circle)),
-                          const SizedBox(width: 8),
-                          Text(c.name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: selected ? Colors.white : AppColors.textMuted)),
-                        ]),
-                      ),
-                    );
-                  }).toList()),
-                  const SizedBox(height: 20),
-                  _section('Schedule & Time'),
-                  const SizedBox(height: 10),
-                  _tile(icon: Icons.calendar_today_rounded, label: 'Due Date', value: _fmtDate(_date), onTap: _pickDate),
-                  const SizedBox(height: 10),
-                  Row(children: [
-                    Expanded(child: _tile(icon: Icons.schedule_rounded, label: 'Start', value: _start == null ? 'Set time' : _start!.format(context), onTap: () => _pickTime(true))),
-                    const SizedBox(width: 12),
-                    Expanded(child: _tile(icon: Icons.update_rounded, label: 'End', value: _end == null ? 'Set time' : _end!.format(context), onTap: () => _pickTime(false))),
-                  ]),
-                  const SizedBox(height: 20),
-                  _section('Priority'),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(99)),
-                    child: Row(children: ['low', 'medium', 'high'].map((p) {
-                      final sel = p == _priority;
-                      final label = p[0].toUpperCase() + p.substring(1);
-                      return Expanded(child: GestureDetector(
-                        onTap: () => setState(() => _priority = p),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(color: sel ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(99), boxShadow: sel ? AppShadow.soft : null),
-                          child: Center(child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sel ? Colors.white : AppColors.textMuted))),
-                        ),
-                      ));
-                    }).toList()),
-                  ),
-                  const SizedBox(height: 20),
-                  _section('Assigned Team'),
-                  const SizedBox(height: 10),
-                  _card(child: Wrap(spacing: 10, runSpacing: 10, children: [
-                    ..._avatarOptions.map((a) {
-                      final sel = _assignees.contains(a);
-                      return GestureDetector(
-                        onTap: () => setState(() { sel ? _assignees.remove(a) : _assignees.add(a); }),
-                        child: Container(
-                          width: 44, height: 44,
-                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: sel ? AppColors.primary : Colors.transparent, width: 2)),
-                          child: CircleAvatar(backgroundImage: AssetImage(a)),
-                        ),
-                      );
-                    }),
-                  ])),
-                  const SizedBox(height: 20),
-                  _section('Subtasks'),
-                  const SizedBox(height: 10),
-                  _card(child: Column(children: [
-                    ..._subtasks.asMap().entries.map((e) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(children: [
-                        GestureDetector(onTap: () => setState(() => e.value.done = !e.value.done), child: Container(width: 24, height: 24, decoration: BoxDecoration(color: e.value.done ? AppColors.success : AppColors.lavenderStrong, shape: BoxShape.circle), child: e.value.done ? const Icon(Icons.check, size: 14, color: Colors.white) : null)),
-                        const SizedBox(width: 10),
-                        Expanded(child: TextField(controller: e.value.controller, decoration: const InputDecoration(isDense: true, hintText: 'Subtask title', filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: EdgeInsets.zero))),
-                        IconButton(onPressed: () => setState(() { e.value.controller.dispose(); _subtasks.removeAt(e.key); }), icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textSubtle)),
-                      ]),
-                    )),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(onPressed: () => setState(() => _subtasks.add(_SubtaskDraft(controller: TextEditingController()))), icon: const Icon(Icons.add_circle_outline_rounded), label: const Text('Add subtask'), style: TextButton.styleFrom(foregroundColor: AppColors.primary)),
-                    ),
-                  ])),
-                  const SizedBox(height: 20),
-                  _card(child: Row(children: [
-                    Container(width: 40, height: 40, decoration: const BoxDecoration(color: AppColors.lavender, shape: BoxShape.circle), child: const Icon(Icons.notifications_active_outlined, color: AppColors.primary)),
-                    const SizedBox(width: 12),
-                    const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Set Reminder', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.text)), Text('15 minutes before start', style: TextStyle(fontSize: 13, color: AppColors.textMuted))])),
-                    Switch(value: _reminder, activeTrackColor: AppColors.primary, onChanged: (v) => setState(() => _reminder = v)),
-                  ])),
-                  if (_error != null) ...[const SizedBox(height: 12), Text(_error!, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600))],
-                ],
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: stagger([
+            TopBar(_isEdit ? 'Edit Task' : 'Add New Task', left: 'close'),
+            const SizedBox(height: 22),
+            _fieldCard(
+              'Task title',
+              TextField(
+                controller: _title,
+                maxLines: null,
+                style: ts(19, w800, ls: -0.02, lh: 26),
+                cursorColor: AppColors.primary,
+                onChanged: (_) => _titleError == null ? null : setState(() => _titleError = null),
+                decoration: _bare.copyWith(
+                    hintText: 'What needs to be done?', hintStyle: ts(19, w800, color: AppColors.textSubtle, ls: -0.02)),
               ),
             ),
-            Container(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
-              decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.95), boxShadow: AppShadow.nav),
-              child: PrimaryButton(label: isEdit ? 'Save Changes' : 'Create Task', icon: Icons.add_task_rounded, onPressed: _save),
+            if (_titleError != null) ...[
+              const SizedBox(height: 6),
+              T(_titleError!, ts(12, w600, color: AppColors.danger)),
+            ],
+            const SizedBox(height: 22),
+            _fieldCard(
+              'Description',
+              TextField(
+                controller: _desc,
+                maxLines: null,
+                minLines: 2,
+                style: ts(14, w500, lh: 22),
+                cursorColor: AppColors.primary,
+                decoration: _bare.copyWith(
+                    hintText: 'Add details, links or notes', hintStyle: ts(14, w500, color: AppColors.textSubtle)),
+              ),
             ),
-          ],
+            const SizedBox(height: 22),
+            const FieldLabel('Category'),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final c in cats)
+                Pill(c.$2,
+                    bg: _category == c.$1 ? AppColors.lavenderStrong : AppColors.surface,
+                    fg: _category == c.$1 ? AppColors.primaryDark : AppColors.textMuted,
+                    size: 14,
+                    weight: _category == c.$1 ? w700 : w600,
+                    dot: c.$3,
+                    padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 16),
+                    onTap: () => setState(() => _category = c.$1)),
+            ]),
+            const SizedBox(height: 22),
+            const FieldLabel('Schedule & Time'),
+            const SizedBox(height: 12),
+            _whiteRow(
+              onTap: _pickDate,
+              child: Row(children: [
+                const IconTile('calendar_today', size: 46, radius: 16),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    T('Due Date', ts(12, w600, color: AppColors.textMuted)),
+                    const SizedBox(height: 2),
+                    T(DateFormat('EEEE, MMM d, yyyy').format(_date), ts(17, w800, ls: -0.02), maxLines: 1),
+                  ]),
+                ),
+                const AppIcon('chevron_right', size: 22, color: AppColors.textSubtle),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            Row(children: [
+              for (final s in [true, false]) ...[
+                if (!s) const SizedBox(width: 12),
+                Expanded(
+                  child: _whiteRow(
+                    onTap: () => _pickTime(s),
+                    child: Row(children: [
+                      IconTile(s ? 'schedule' : 'update', size: 40, iconSize: 20),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          T(s ? 'Start' : 'End', ts(12, w600, color: AppColors.textMuted)),
+                          const SizedBox(height: 2),
+                          T(_ampm(s ? _start : _end), ts(17, w800), maxLines: 1),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ),
+              ],
+            ]),
+            const SizedBox(height: 22),
+            const FieldLabel('Priority'),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(999)),
+              child: Row(children: [
+                for (final p in ['low', 'medium', 'high']) ...[
+                  if (p != 'low') const SizedBox(width: 4),
+                  Expanded(
+                    child: Tap(
+                      onTap: () => setState(() => _priority = p),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: _priority == p ? AppColors.primary : Colors.transparent,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: _priority == p ? AppShadow.soft : null,
+                        ),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          if (_priority == p && p == 'high') ...[
+                            const AppIcon('priority_high', size: 18, color: Colors.white),
+                            const SizedBox(width: 6),
+                          ],
+                          T('${p[0].toUpperCase()}${p.substring(1)}',
+                              ts(14, _priority == p ? w700 : w600,
+                                  color: _priority == p ? Colors.white : AppColors.textMuted)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ],
+              ]),
+            ),
+            const SizedBox(height: 22),
+            Row(children: [
+              const FieldLabel('Assigned Team'),
+              const Spacer(),
+              T('${_team.length} Collaborators', ts(13, w600, color: AppColors.primary)),
+            ]),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: cardDeco(color: AppColors.lavenderLow, shadow: false),
+              child: Row(children: [
+                if (_team.isEmpty)
+                  T('Belum ada anggota', ts(14, w500, color: AppColors.textMuted))
+                else
+                  AvatarStack(_team.take(3).toList(),
+                      size: 44, overlap: 12, extra: _team.length > 3 ? '+${_team.length - 3}' : null, extraBg: AppColors.lavender),
+                const Spacer(),
+                Pill('Add',
+                    icon: 'person_add',
+                    size: 14,
+                    padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 16),
+                    onTap: _pickTeam),
+              ]),
+            ),
+            const SizedBox(height: 22),
+            Row(children: [
+              FieldLabel('Subtasks ($doneSubs/${_subs.length})'),
+              const Spacer(),
+              T('$pct% completed', ts(13, w700, color: AppColors.primary)),
+            ]),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              decoration: cardDeco(color: AppColors.lavenderLow, shadow: false),
+              child: Column(children: [
+                for (final s in _subs)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(children: [
+                      RoundCheck(s.done,
+                          doneColor: const Color(0xFF166534),
+                          onTap: () => setState(() {
+                                final i = _subs.indexOf(s);
+                                _subs[i] = s.copyWith(done: !s.done);
+                              })),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: T(
+                            s.title,
+                            ts(15, w500,
+                                color: s.done ? AppColors.textSubtle : AppColors.text,
+                                deco: s.done ? TextDecoration.lineThrough : null),
+                            maxLines: 1),
+                      ),
+                      Tap(
+                        onTap: () => setState(() => _subs.remove(s)),
+                        child: const Padding(
+                          padding: EdgeInsets.all(4),
+                          child: AppIcon('close', size: 18, color: AppColors.textSubtle),
+                        ),
+                      ),
+                    ]),
+                  ),
+                if (_addingSub)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(children: [
+                      const SizedBox(width: 34),
+                      Expanded(
+                        child: TextField(
+                          controller: _newSub,
+                          autofocus: true,
+                          style: ts(15, w500),
+                          cursorColor: AppColors.primary,
+                          onSubmitted: (_) => _addSub(),
+                          decoration: _bare.copyWith(
+                              hintText: 'Nama subtask, lalu Enter', hintStyle: ts(15, w500, color: AppColors.textSubtle)),
+                        ),
+                      ),
+                      Tap(onTap: _addSub, child: const AppIcon('check', size: 20, color: AppColors.primary)),
+                    ]),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 4),
+                  child: Row(children: [
+                    Tap(
+                      onTap: () => setState(() => _addingSub = true),
+                      child: Row(children: [
+                        const AppIcon('add_circle', size: 20, color: AppColors.primary),
+                        const SizedBox(width: 8),
+                        T('Add subtask', ts(14, w700, color: AppColors.primary)),
+                      ]),
+                    ),
+                  ]),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 22),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: cardDeco(color: AppColors.lavenderLow, shadow: false),
+              child: Row(children: [
+                const IconTile('notifications_active', size: 48),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    T('Set Reminder', ts(17, w800)),
+                    const SizedBox(height: 2),
+                    T('15 minutes before start', ts(13, w500, color: AppColors.textMuted)),
+                  ]),
+                ),
+                Toggle(_reminder, onChanged: (v) => setState(() => _reminder = v)),
+              ]),
+            ),
+            const SizedBox(height: 22),
+            PrimaryButton(_isEdit ? 'Save Changes' : 'Create Task', icon: false, onTap: _save),
+            if (_isEdit) ...[
+              const SizedBox(height: 14),
+              Center(
+                child: Tap(
+                  onTap: _delete,
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const AppIcon('delete', size: 20, color: AppColors.danger),
+                      const SizedBox(width: 6),
+                      T('Delete Task', ts(15, w700, color: AppColors.danger)),
+                    ]),
+                  ),
+                ),
+              ),
+            ],
+          ]),
         ),
       ),
     );
   }
-
-  Widget _label(String t) => Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(t, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSubtle, letterSpacing: 0.8)));
-  Widget _section(String t) => Text(t, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textMuted));
-  Widget _card({required Widget child}) => Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: AppColors.lavenderLow, borderRadius: BorderRadius.circular(24)), child: child);
-  Widget _tile({required IconData icon, required String label, required String value, required VoidCallback onTap}) {
-    return InkWell(onTap: onTap, borderRadius: BorderRadius.circular(20), child: Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: AppColors.lavenderLow, borderRadius: BorderRadius.circular(20)), child: Row(children: [
-      Container(width: 40, height: 40, decoration: const BoxDecoration(color: AppColors.lavenderStrong, shape: BoxShape.circle), child: Icon(icon, color: AppColors.primary, size: 20)),
-      const SizedBox(width: 12),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted)), Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.text))])),
-      const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
-    ])));
-  }
-}
-
-class _SubtaskDraft {
-  final String? id;
-  final TextEditingController controller;
-  bool done;
-  _SubtaskDraft({this.id, required this.controller, this.done = false});
 }

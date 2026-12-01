@@ -4,172 +4,155 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../services/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_tokens.dart';
+import '../../ui/kit.dart';
+import '../../ui/motion.dart';
 
-class OnboardingScreen extends StatelessWidget {
+class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
-  Future<void> _continue(BuildContext context) async {
-    await AppScope.read(context).completeOnboarding();
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  int _step = 0;
+
+  static const _pages = [
+    ('Manage your day\nin detail', 'Break your task into small pieces and make it easy', 'Get Started'),
+    ('Plan it on\nyour calendar', 'See every task on a timeline and find time to focus', 'Keep Going'),
+    ('Finish what\nmatters most', 'Track progress with subtasks and celebrate every check', "Let's Go"),
+  ];
+
+  void _finish() => AppScope.read(context).completeOnboarding();
+
+  void _next() {
+    if (_step < _pages.length - 1) {
+      setState(() => _step++);
+    } else {
+      _finish();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final page = _pages[_step];
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Row(
+      body: Column(children: [
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Row(children: [
+              const LogoMark(),
+              const SizedBox(width: 10),
+              T('Flow', ts(20, w800, ls: -0.02)),
+              T('Task', ts(20, w800, ls: -0.02, color: AppColors.primary)),
+              const Spacer(),
+              Pill('Skip',
+                  bg: AppColors.surface,
+                  fg: AppColors.textSubtle,
+                  size: 13,
+                  weight: w600,
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
+                  onTap: _finish),
+            ]),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Reveal(
+                offset: 24,
+                child: Floating(
+                  child: SvgPicture.asset('assets/illustrations/onboarding-illustration.svg', width: 400, height: 380),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Reveal(
+          index: 2,
+          offset: 60,
+          child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.fromLTRB(28, 30, 28, 22 + bottom),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF5550BD), AppColors.primary],
+            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              for (var i = 0; i < _pages.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: i == _step ? 24 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i == _step ? Colors.white : Colors.white.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ],
+            ]),
+            const SizedBox(height: 18),
+            AnimatedSwitcher(
+              duration: motion(context, kBase),
+              switchInCurve: kEase,
+              transitionBuilder: (child, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                    position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(a), child: child),
+              ),
+              layoutBuilder: (current, previous) =>
+                  Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
+              child: Column(
+                key: ValueKey(_step),
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      gradient: AppColors.gradientPrimary,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: AppShadow.soft,
-                    ),
-                    child: const Icon(Icons.auto_awesome, color: Colors.white, size: 16),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: 'Flow',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.text,
-                          ),
-                        ),
-                        TextSpan(
-                          text: 'Task',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () => _continue(context),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.textSubtle,
-                      backgroundColor: Colors.white.withValues(alpha: 0.7),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        side: BorderSide(color: AppColors.outline.withValues(alpha: 0.4)),
-                      ),
-                    ),
-                    child: const Text(
-                      'Skip',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
-                  ),
+                  T(page.$1, ts(32, w800, color: Colors.white, ls: -0.03, lh: 38)),
+                  const SizedBox(height: 18),
+                  T(page.$2, ts(15, w500, color: Colors.white.withValues(alpha: 0.8), lh: 22)),
                 ],
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Center(
-                  child: SvgPicture.asset(
-                    'assets/illustrations/onboarding-illustration.svg',
-                    fit: BoxFit.contain,
+            const SizedBox(height: 32),
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  T('Step ${_step + 1} of ${_pages.length}', ts(12, w600, color: Colors.white.withValues(alpha: 0.65))),
+                  const SizedBox(height: 2),
+                  AnimatedSwitcher(
+                    duration: motion(context, kBase),
+                    child: T(page.$3, ts(16, w700, color: Colors.white), key: ValueKey(_step)),
+                  ),
+                ]),
+              ),
+              Semantics(
+                button: true,
+                label: 'Lanjut',
+                child: Tap(
+                  onTap: _next,
+                  child: Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: AppShadow.fab),
+                    alignment: Alignment.center,
+                    child: const AppIcon('arrow_forward', size: 26, color: AppColors.primary),
                   ),
                 ),
               ),
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(32, 36, 32, 24),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF5550BD), AppColors.primary],
-                ),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(width: 28, height: 8, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99))),
-                        const SizedBox(width: 8),
-                        Container(width: 8, height: 8, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.35), shape: BoxShape.circle)),
-                        const SizedBox(width: 8),
-                        Container(width: 8, height: 8, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.35), shape: BoxShape.circle)),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Manage your day\nin detail',
-                      style: TextStyle(
-                        fontSize: 32,
-                        height: 1.18,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Break your task into small pieces and make it easy',
-                      style: TextStyle(
-                        fontSize: 15,
-                        height: 1.5,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white.withValues(alpha: 0.8),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Step 1 of 3', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.6))),
-                            const SizedBox(height: 2),
-                            Text('Get Started', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.95))),
-                          ],
-                        ),
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: () => _continue(context),
-                          child: Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 20, offset: const Offset(0, 8)),
-                              ],
-                            ),
-                            child: const Icon(Icons.arrow_forward_rounded, color: AppColors.primary, size: 28),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+            ]),
+          ]),
         ),
-      ),
+        ),
+      ]),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../ui/motion.dart';
 import 'app_colors.dart';
 
 class AppTheme {
@@ -25,6 +26,14 @@ class AppTheme {
     );
 
     return base.copyWith(
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: FlowPageTransitions(),
+        TargetPlatform.iOS: FlowPageTransitions(),
+        TargetPlatform.windows: FlowPageTransitions(),
+        TargetPlatform.macOS: FlowPageTransitions(),
+        TargetPlatform.linux: FlowPageTransitions(),
+        TargetPlatform.fuchsia: FlowPageTransitions(),
+      }),
       textTheme: base.textTheme.apply(
         bodyColor: AppColors.text,
         displayColor: AppColors.text,

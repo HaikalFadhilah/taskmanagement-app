@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../services/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_tokens.dart';
-import '../../widgets/app_text_field.dart';
-import '../../widgets/primary_button.dart';
+import '../../ui/field.dart';
+import '../../ui/kit.dart';
+import '../../ui/motion.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -16,12 +16,12 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _email = TextEditingController();
+  final _email = TextEditingController(text: 'meifta@flowtask.app'); // demo account (see README)
   final _password = TextEditingController();
-  bool _obscure = true;
-  bool _keepFocused = true;
-  String? _error;
+  bool _keep = true;
   bool _loading = false;
+  String? _emailError;
+  String? _passwordError;
 
   @override
   void dispose() {
@@ -31,218 +31,169 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    final email = _email.text.trim();
+    final pass = _password.text;
     setState(() {
-      _error = null;
-      _loading = true;
+      _emailError = email.isEmpty
+          ? 'Email wajib diisi.'
+          : (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email) ? 'Format email tidak valid.' : null);
+      _passwordError = pass.isEmpty ? 'Password wajib diisi.' : null;
     });
-    final err = await AppScope.read(context).login(
-      email: _email.text,
-      password: _password.text,
-      keepFocused: _keepFocused,
-    );
+    if (_emailError != null || _passwordError != null) return;
+    setState(() => _loading = true);
+    final err = await AppScope.read(context).login(email: email, password: pass, keepFocused: _keep);
     if (!mounted) return;
     setState(() {
-      _error = err;
       _loading = false;
+      if (err != null) {
+        if (err.toLowerCase().contains('email')) {
+          _emailError = err;
+        } else {
+          _passwordError = err;
+        }
+      }
     });
-  }
-
-  void _soon(String what) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$what segera hadir')),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            children: [
-              const SizedBox(height: 12),
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  gradient: AppColors.gradientPrimary,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: AppShadow.fab,
-                ),
-                child: const Icon(Icons.auto_awesome, color: Colors.white, size: 30),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('FLOWTASK', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary, letterSpacing: 1)),
-                  const SizedBox(width: 8),
-                  Container(width: 4, height: 4, decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle)),
-                  const SizedBox(width: 8),
-                  const Text('Workspace', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textMuted)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Welcome Back!',
-                style: TextStyle(fontSize: 32, height: 1.2, fontWeight: FontWeight.w800, color: AppColors.text, letterSpacing: -1),
-              ),
-              const SizedBox(height: 8),
-              const SizedBox(
-                width: 280,
-                child: Text(
-                  'Enter your credentials to continue your daily focus flow.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w500, color: AppColors.textMuted),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: AppShadow.card,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppTextField(
-                      label: 'Email Address',
-                      helperRight: 'Work or personal',
-                      hint: 'name@flowtask.com',
-                      controller: _email,
-                      prefixIcon: Icons.mail_outline_rounded,
-                      keyboardType: TextInputType.emailAddress,
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text('Password', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textMuted)),
-                        ),
-                        GestureDetector(
-                          onTap: () => _soon('Forgot password'),
-                          child: const Text('Forgot Password?', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _password,
-                      obscureText: _obscure,
-                      decoration: InputDecoration(
-                        hintText: '••••••••••••',
-                        prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: AppColors.textMuted),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                          icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: AppColors.textMuted, size: 20),
-                        ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
+          children: stagger([
+            // ---- hero
+            Center(
+              child: SizedBox(
+                width: 72,
+                height: 72,
+                child: Stack(children: [
+                  const LogoMark(size: 64),
+                  Positioned(
+                    left: 48,
+                    top: 48,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: AppColors.success,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
                       ),
+                      alignment: Alignment.center,
+                      child: const AppIcon('check', size: 14, color: Colors.white),
                     ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 8),
-                      Text(_error!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)),
-                    ],
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => setState(() => _keepFocused = !_keepFocused),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: _keepFocused ? AppColors.primary : AppColors.lavender,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: _keepFocused ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
-                              ),
-                              const SizedBox(width: 10),
-                              const Text('Keep me focused', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textMuted)),
-                            ],
-                          ),
-                        ),
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: () => _soon('Face ID'),
-                          child: const Row(
-                            children: [
-                              Icon(Icons.face_rounded, size: 20, color: AppColors.primary),
-                              SizedBox(width: 4),
-                              Text('Face ID', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    PrimaryButton(
-                      label: _loading ? 'Signing In...' : 'Sign In',
-                      icon: _loading ? null : Icons.arrow_forward_rounded,
-                      onPressed: _loading ? null : _submit,
-                    ),
-                  ],
+                  ),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              T('FLOWTASK', ts(12, w800, color: AppColors.primary, ls: 0.08)),
+              const SizedBox(width: 8),
+              Container(
+                  width: 5, height: 5, decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              T('Workspace', ts(12, w500, color: AppColors.textMuted, ls: 0.04)),
+            ]),
+            const SizedBox(height: 10),
+            T('Welcome Back!', ts(32, w800, ls: -0.03), align: TextAlign.center),
+            const SizedBox(height: 10),
+            Center(
+              child: SizedBox(
+                width: 300,
+                child: T('Enter your credentials to continue your daily focus flow.',
+                    ts(15, w500, color: AppColors.textMuted, lh: 22),
+                    align: TextAlign.center),
+              ),
+            ),
+            const SizedBox(height: 24),
+            // ---- form card
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: cardDeco(radius: AppRadius.cardLg),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                AppField(
+                  label: 'Email Address',
+                  icon: 'mail',
+                  controller: _email,
+                  hintRight: 'Work or personal',
+                  placeholder: 'name@example.com',
+                  keyboard: TextInputType.emailAddress,
+                  action: TextInputAction.next,
+                  error: _emailError,
                 ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(child: Divider(color: AppColors.outline.withValues(alpha: 0.4))),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('OR CONTINUE WITH', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted, letterSpacing: 0.8)),
+                const SizedBox(height: 20),
+                AppField(
+                  label: 'Password',
+                  icon: 'lock',
+                  controller: _password,
+                  password: true,
+                  hintRight: 'Forgot Password?',
+                  onHintTap: () => comingSoon(context, 'Reset password'),
+                  placeholder: '••••••••',
+                  action: TextInputAction.done,
+                  error: _passwordError,
+                ),
+                const SizedBox(height: 20),
+                Row(children: [
+                  Tap(
+                    onTap: () => setState(() => _keep = !_keep),
+                    child: Row(children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: _keep ? AppColors.primary : Colors.transparent,
+                          shape: BoxShape.circle,
+                          border: _keep ? null : Border.all(color: AppColors.outline, width: 2),
+                        ),
+                        alignment: Alignment.center,
+                        child: _keep ? const AppIcon('check', size: 14, color: Colors.white) : null,
+                      ),
+                      const SizedBox(width: 10),
+                      T('Keep me focused', ts(14, w600, color: AppColors.textMuted)),
+                    ]),
                   ),
-                  Expanded(child: Divider(color: AppColors.outline.withValues(alpha: 0.4))),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(child: _social('Google', 'assets/brand/google.svg', () => _soon('Google Sign-In'))),
-                  const SizedBox(width: 12),
-                  Expanded(child: _social('Apple', 'assets/brand/apple.svg', () => _soon('Apple Sign-In'))),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text("Don't have an account? ", style: TextStyle(fontSize: 14, color: AppColors.textMuted)),
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                    child: const Text('Sign Up', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  const Spacer(),
+                  Tap(
+                    onTap: () => comingSoon(context, 'Face ID'),
+                    child: Row(children: [
+                      const AppIcon('face', size: 20, color: AppColors.primary),
+                      const SizedBox(width: 6),
+                      T('Face ID', ts(14, w700, color: AppColors.primary)),
+                    ]),
                   ),
-                ],
+                ]),
+                const SizedBox(height: 20),
+                PrimaryButton('Sign In', onTap: _submit, loading: _loading),
+              ]),
+            ),
+            const SizedBox(height: 24),
+            const OrDivider(),
+            const SizedBox(height: 24),
+            SocialButtons(onTap: () => comingSoon(context, 'Login sosial')),
+            const SizedBox(height: 24),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              T("Don't have an account?", ts(15, w500, color: AppColors.textMuted)),
+              const SizedBox(width: 6),
+              Tap(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
+                child: T('Sign Up', ts(15, w800, color: AppColors.primary)),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _social(String label, String asset, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        height: 52,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: AppShadow.card,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SvgPicture.asset(asset, width: 20, height: 20),
-            const SizedBox(width: 10),
-            Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.text)),
-          ],
+            ]),
+            const SizedBox(height: 24),
+            Center(
+              child: Pill('18.4k tasks checked off today',
+                  bg: AppColors.lavender,
+                  fg: AppColors.textMuted,
+                  size: 13,
+                  weight: w600,
+                  dot: AppColors.success,
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16)),
+            ),
+          ]),
         ),
       ),
     );

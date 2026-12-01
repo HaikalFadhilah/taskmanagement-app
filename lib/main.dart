@@ -19,5 +19,8 @@ void main() async {
   final storage = await LocalStorage.create();
   final appState = AppState(storage);
   await appState.init();
+  if (kShots && !appState.isLoggedIn) {
+    await appState.login(email: 'meifta@flowtask.app', password: 'password123', keepFocused: false);
+  }
   runApp(FlowTaskApp(appState: appState));
 }

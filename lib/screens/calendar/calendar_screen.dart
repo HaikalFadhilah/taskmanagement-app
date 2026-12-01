@@ -5,513 +5,347 @@ import '../../models/task.dart';
 import '../../services/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_tokens.dart';
-import '../../widgets/avatar_stack.dart';
+import '../../ui/kit.dart';
+import '../../ui/motion.dart';
+import '../../ui/task_parts.dart';
 import '../tasks/task_details_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
-  final VoidCallback onAdd;
-  const CalendarScreen({super.key, required this.onAdd});
+  const CalendarScreen({super.key});
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
-  late DateTime _selectedDate;
-  late DateTime _monthAnchor;
-  final ScrollController _monthCtrl = ScrollController();
+  late DateTime _selected;
+  late final DateTime _today;
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _selectedDate = DateTime(now.year, now.month, now.day);
-    _monthAnchor = DateTime(now.year, now.month);
+    final n = DateTime.now();
+    _today = DateTime(n.year, n.month, n.day);
+    _selected = _today;
   }
 
-  @override
-  void dispose() {
-    _monthCtrl.dispose();
-    super.dispose();
+  int _min(String? hm) {
+    final p = (hm ?? '0:0').split(':');
+    return (int.tryParse(p[0]) ?? 0) * 60 + (p.length > 1 ? int.tryParse(p[1]) ?? 0 : 0);
   }
 
-  DateTime get _today {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day);
-  }
+  String _hm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}.${(m % 60).toString().padLeft(2, '0')}';
 
-  bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
-  List<DateTime> get _weekDays {
-    // Show 7-day window centered around selected date, clamped to keep context.
-    final start = _selectedDate.subtract(const Duration(days: 3));
-    return List.generate(7, (i) => DateTime(start.year, start.month, start.day + i));
-  }
-
-  List<DateTime> get _months {
-    final base = DateTime(_today.year, _today.month);
-    return List.generate(12, (i) => DateTime(base.year, base.month - 4 + i));
-  }
-
-  void _selectMonth(DateTime month) {
-    setState(() {
-      _monthAnchor = DateTime(month.year, month.month);
-      final day = _selectedDate.day;
-      final last = DateTime(month.year, month.month + 1, 0).day;
-      _selectedDate = DateTime(month.year, month.month, day.clamp(1, last));
-    });
+  void _pickMonth(int offset) {
+    final m = DateTime(_selected.year, _selected.month + offset, 1);
+    final last = DateTime(m.year, m.month + 1, 0).day;
+    setState(() => _selected = DateTime(m.year, m.month, _selected.day.clamp(1, last)));
   }
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final selectedKey = DateFormat('yyyy-MM-dd').format(_selectedDate);
-    final tasks = state.tasks.where((t) => t.date == selectedKey).toList()
-      ..sort((a, b) => (a.startTime ?? '99:99').compareTo(b.startTime ?? '99:99'));
+    final key = DateFormat('yyyy-MM-dd').format(_selected);
+    final events = state.tasks.where((t) => t.date == key && t.startTime != null).toList()
+      ..sort((a, b) => _min(a.startTime).compareTo(_min(b.startTime)));
+    final isToday = sameDay(_selected, _today);
 
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
-        children: [
-          _header(),
-          const SizedBox(height: 16),
-          _monthSelector(),
-          const SizedBox(height: 16),
-          _dateStrip(),
-          const SizedBox(height: 20),
-          _timelineHeader(tasks.length),
-          const SizedBox(height: 12),
-          if (tasks.isEmpty)
-            _emptyTimeline()
-          else
-            _timeline(tasks),
-        ],
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 80 + 84 + MediaQuery.paddingOf(context).bottom),
+        children: stagger([
+          TopBar('Calendar Task',
+              subtitle: DateFormat('MMMM yyyy').format(_selected),
+              left: 'arrow_back',
+              onLeft: () => setState(() => _selected = _today),
+              right: 'search',
+              onRight: () => comingSoon(context, 'Pencarian kalender')),
+          const SizedBox(height: 22),
+          _months(),
+          const SizedBox(height: 22),
+          _week(),
+          const SizedBox(height: 22),
+          Row(children: [
+            T('Timeline', ts(20, w800, ls: -0.02)),
+            const SizedBox(width: 10),
+            Pill('${events.length} ${events.length == 1 ? 'Task' : 'Tasks'}${isToday ? ' Today' : ''}',
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10)),
+            const Spacer(),
+            Tap(
+              onTap: () => comingSoon(context, 'Focus Mode'),
+              child: Row(children: [
+                T('Focus Mode', ts(14, w700, color: AppColors.primary)),
+                const SizedBox(width: 6),
+                const AppIcon('tune', size: 18, color: AppColors.primary),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 22),
+          AnimatedSwitcher(
+            duration: motion(context, kBase),
+            switchInCurve: kEase,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, a) => FadeTransition(
+              opacity: a,
+              child: SlideTransition(
+                  position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(a), child: child),
+            ),
+            layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+            child: Column(
+              key: ValueKey(key),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _timeline(context, events),
+            ),
+          ),
+        ]),
       ),
     );
   }
 
-  Widget _header() {
+  // ---------------------------------------------------------------- months
+  Widget _months() {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Calendar Task',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.text,
-                  letterSpacing: -0.8,
+        for (final off in [-3, -2, -1, 0, 1])
+          () {
+            final m = DateTime(_selected.year, _selected.month + off, 1);
+            if (off == 0) {
+              return Container(
+                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 18),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryDark,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: AppShadow.soft,
                 ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  T(DateFormat('MMMM').format(m), ts(14, w700, color: Colors.white)),
+                  const SizedBox(width: 8),
+                  Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(color: Color(0xFF53E16F), shape: BoxShape.circle)),
+                ]),
+              );
+            }
+            return Tap(
+              onTap: () => _pickMonth(off),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                child: T(DateFormat('MMM').format(m), ts(14, w600, color: AppColors.textSubtle)),
               ),
-              const SizedBox(height: 4),
-              Text(
-                DateFormat('MMMM yyyy').format(_selectedDate),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.lavender,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(Icons.calendar_month_rounded, color: AppColors.primary, size: 22),
-        ),
+            );
+          }(),
       ],
     );
   }
 
-  Widget _monthSelector() {
-    final months = _months;
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        controller: _monthCtrl,
-        scrollDirection: Axis.horizontal,
-        itemCount: months.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final m = months[i];
-          final selected = m.year == _monthAnchor.year && m.month == _monthAnchor.month;
-          return GestureDetector(
-            onTap: () => _selectMonth(m),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-              decoration: BoxDecoration(
-                color: selected ? AppColors.primaryDark : Colors.transparent,
-                borderRadius: BorderRadius.circular(99),
-                boxShadow: selected ? AppShadow.soft : null,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    DateFormat('MMM').format(m),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : AppColors.textSubtle,
-                    ),
-                  ),
-                  if (selected) ...[
-                    const SizedBox(width: 6),
+  // ---------------------------------------------------------------- week strip
+  Widget _week() {
+    final start = _selected.subtract(Duration(days: _selected.weekday % 7)); // Sunday
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+      decoration: cardDeco(radius: AppRadius.cardLg),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (var i = 0; i < 7; i++)
+            () {
+              final d = start.add(Duration(days: i));
+              final sel = sameDay(d, _selected);
+              final today = sameDay(d, _today);
+              return Semantics(
+                button: true,
+                selected: sel,
+                label: DateFormat('EEEE d MMMM').format(d),
+                child: Tap(
+                  onTap: () => setState(() => _selected = d),
+                  child: Column(children: [
+                    T(DateFormat('EEE').format(d),
+                        ts(13, sel || today ? w700 : w600,
+                            color: sel ? AppColors.primary : (today ? AppColors.text : AppColors.textSubtle))),
+                    const SizedBox(height: 8),
                     Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.success,
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: sel ? AppColors.primary : (today ? AppColors.text : Colors.transparent),
+                        shape: BoxShape.circle,
+                        boxShadow: sel ? AppShadow.fab : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: T('${d.day}', ts(19, w700, color: sel || today ? Colors.white : AppColors.textMuted)),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: today && !sel ? AppColors.primarySoft : Colors.transparent,
                         shape: BoxShape.circle,
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _dateStrip() {
-    final days = _weekDays;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: AppShadow.card,
-      ),
-      child: Row(
-        children: days.map((d) {
-          final isToday = _sameDay(d, _today);
-          final isSelected = _sameDay(d, _selectedDate);
-          final inMonth = d.month == _monthAnchor.month && d.year == _monthAnchor.year;
-          final bg = isSelected
-              ? AppColors.primary
-              : isToday
-                  ? AppColors.text
-                  : Colors.transparent;
-          final fg = (isSelected || isToday) ? Colors.white : AppColors.textSubtle;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() {
-                _selectedDate = DateTime(d.year, d.month, d.day);
-                _monthAnchor = DateTime(d.year, d.month);
-              }),
-              behavior: HitTestBehavior.opaque,
-              child: Column(
-                children: [
-                  Text(
-                    DateFormat('E').format(d),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: isSelected
-                          ? AppColors.primary
-                          : (inMonth ? AppColors.textSubtle : AppColors.outline),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: bg,
-                      shape: BoxShape.circle,
-                      boxShadow: isSelected ? AppShadow.fab : null,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '${d.day}',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: inMonth ? fg : fg.withValues(alpha: 0.45),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    width: 4,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: isToday ? AppColors.primarySoft : Colors.transparent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  Widget _timelineHeader(int count) {
-    return Row(
-      children: [
-        const Text(
-          'Timeline',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.text, letterSpacing: -0.4),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(99)),
-          child: Text(
-            '$count Task${count == 1 ? '' : 's'} Today',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _emptyTimeline() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(color: AppColors.lavenderLow, borderRadius: BorderRadius.circular(24)),
-      child: const Column(
-        children: [
-          Icon(Icons.event_available_outlined, color: AppColors.textSubtle, size: 32),
-          SizedBox(height: 8),
-          Text('Tidak ada task di tanggal ini', style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
-          SizedBox(height: 4),
-          Text('Pilih tanggal lain atau tambah task baru.', style: TextStyle(color: AppColors.textSubtle, fontSize: 13)),
+                  ]),
+                ),
+              );
+            }(),
         ],
       ),
     );
   }
 
-  Widget _timeline(List<TaskItem> tasks) {
-    // Build hour slots from min to max hour of tasks, showing gaps as lines.
-    final hours = <int>{};
-    for (final t in tasks) {
-      final h = _parseHour(t.startTime);
-      hours.add(h);
-      final endH = _parseHour(t.endTime);
-      if (endH != h) hours.add(endH);
+  // ---------------------------------------------------------------- timeline
+  List<Widget> _timeline(BuildContext context, List<TaskItem> events) {
+    if (events.isEmpty) {
+      return [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: cardDeco(color: AppColors.lavenderLow, shadow: false),
+          child: T('Tidak ada task terjadwal di tanggal ini.', ts(14, w500, color: AppColors.textMuted)),
+        ),
+      ];
     }
-    final minH = hours.reduce((a, b) => a < b ? a : b);
-    final maxH = hours.reduce((a, b) => a > b ? a : b);
-    final startHour = minH.clamp(0, 23);
-    final endHour = (maxH + 1).clamp(startHour + 1, 24);
+    final firstH = _min(events.first.startTime) ~/ 60;
+    final lastEnd = events.map((e) => _min(e.endTime ?? e.startTime) + (e.endTime == null ? 60 : 0)).reduce((a, b) => a > b ? a : b);
+    final lastH = (lastEnd + 59) ~/ 60;
+    final now = DateTime.now();
+    final nowMin = now.hour * 60 + now.minute;
+    final upNext = sameDay(_selected, _today)
+        ? events.where((e) => e.status != 'done' && _min(e.startTime) >= nowMin).firstOrNull
+        : null;
 
-    final byHour = <int, List<TaskItem>>{};
-    for (final t in tasks) {
-      final h = _parseHour(t.startTime);
-      byHour.putIfAbsent(h, () => []).add(t);
-    }
-
-    final children = <Widget>[];
-    for (int h = startHour; h <= endHour; h++) {
-      final slotTasks = byHour[h] ?? const <TaskItem>[];
-      if (slotTasks.isNotEmpty) {
-        for (int i = 0; i < slotTasks.length; i++) {
-          children.add(_taskSlot(h, slotTasks[i], showHour: i == 0));
-          if (i != slotTasks.length - 1) {
-            children.add(const SizedBox(height: 10));
-          }
-        }
+    final rows = <Widget>[];
+    for (var h = firstH; h <= lastH; h++) {
+      final starting = events.where((e) => _min(e.startTime) ~/ 60 == h).toList();
+      if (starting.isEmpty) {
+        rows.add(_gapRow(h, note: h == lastH ? 'End of scheduled blocks' : null));
       } else {
-        children.add(_emptySlot(h));
+        for (var i = 0; i < starting.length; i++) {
+          rows.add(_eventRow(context, starting[i], h, showTime: i == 0, upNext: identical(starting[i], upNext)));
+        }
       }
-      if (h != endHour) children.add(const SizedBox(height: 10));
+      rows.add(const SizedBox(height: 14));
     }
-    return Column(children: children);
-  }
-
-  int _parseHour(String? hm) {
-    if (hm == null || !hm.contains(':')) return 9;
-    return int.tryParse(hm.split(':').first) ?? 9;
-  }
-
-  String _hourLabel(int h) {
-    final dt = DateTime(2000, 1, 1, h);
-    return DateFormat('HH.00').format(dt);
-  }
-
-  String _ampm(int h) => h < 12 ? 'AM' : 'PM';
-
-  Widget _emptySlot(int hour) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 52,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _hourLabel(hour),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textSubtle),
-              ),
-            ],
-          ),
+    final freeEnd = 18 * 60;
+    if (lastEnd < freeEnd) {
+      final hours = (freeEnd - lastEnd) / 60;
+      rows.addAll([
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: cardDeco(color: AppColors.lavenderLow, shadow: false),
+          child: Row(children: [
+            const CircleBtn('bolt', bg: AppColors.surface, fg: AppColors.primary, shadow: false),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                T('${_hm(lastEnd)} - ${_hm(freeEnd)} Open Window', ts(14, w800), maxLines: 1),
+                const SizedBox(height: 2),
+                T('${hours == hours.roundToDouble() ? hours.toInt() : hours.toStringAsFixed(1)} hours of deep focus available',
+                    ts(12, w500, color: AppColors.textMuted)),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            Pill('Plan Focus',
+                size: 13,
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+                onTap: () => comingSoon(context, 'Plan Focus')),
+          ]),
         ),
+      ]);
+    }
+    return rows;
+  }
+
+  Widget _timeLabel(int h, {bool strong = true}) => SizedBox(
+        width: 52,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          T('${h.toString().padLeft(2, '0')}.00', ts(14, strong ? w800 : w600, color: strong ? AppColors.text : AppColors.textSubtle)),
+          if (strong) T(h < 12 ? 'AM' : 'PM', ts(11, w600, color: AppColors.textSubtle)),
+        ]),
+      );
+
+  Widget _gapRow(int h, {String? note}) => Row(children: [
+        _timeLabel(h, strong: false),
+        const SizedBox(width: 10),
         Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.lavenderStrong, shape: BoxShape.circle)),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(child: Container(height: 1, color: AppColors.lavenderStrong)),
-      ],
-    );
-  }
+        if (note != null) ...[const SizedBox(width: 10), T(note, ts(12, w500, color: AppColors.textSubtle))],
+      ]);
 
-  Widget _taskSlot(int hour, TaskItem task, {required bool showHour}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 52,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _hourLabel(hour),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: showHour ? AppColors.textMuted : AppColors.textSubtle,
-                  ),
+  Widget _eventRow(BuildContext context, TaskItem t, int h, {required bool showTime, required bool upNext}) {
+    final state = AppScope.read(context);
+    final done = t.status == 'done';
+    final meeting = t.categoryId == 'cat_meeting';
+    final chip = t.project ?? 'Task';
+    Widget footer;
+    if (upNext) {
+      footer = const Pill('Up Next',
+          bg: AppColors.surface, dot: AppColors.primary, padding: EdgeInsets.symmetric(vertical: 5, horizontal: 12));
+    } else if (meeting && !done) {
+      footer = const Pill('Google Meet',
+          bg: AppColors.surface,
+          fg: AppColors.textMuted,
+          icon: 'videocam',
+          padding: EdgeInsets.symmetric(vertical: 5, horizontal: 12));
+    } else {
+      footer = Tap(
+        onTap: () => state.toggleTaskDone(t),
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: done ? AppColors.success : AppColors.surface, shape: BoxShape.circle),
+          alignment: Alignment.center,
+          child: AppIcon(done ? 'check' : 'task_alt', size: 20, color: done ? Colors.white : AppColors.textMuted),
+        ),
+      );
+    }
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      showTime ? _timeLabel(h) : const SizedBox(width: 52),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Tap(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskDetailsScreen(taskId: t.id))),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: cardDeco(color: AppColors.lavender, shadow: false),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(
+                  child: Pill(chip,
+                      bg: upNext ? AppColors.primaryDark : AppColors.surface,
+                      fg: upNext ? Colors.white : AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10)),
                 ),
-                Text(
-                  _ampm(hour),
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSubtle),
-                ),
+                const SizedBox(width: 8),
+                const Spacer(),
+                const AppIcon('schedule', size: 15, color: AppColors.primary),
+                const SizedBox(width: 4),
+                T(timeRange(t), ts(12, w700, color: AppColors.textMuted)),
+              ]),
+              const SizedBox(height: 10),
+              T(t.title,
+                  ts(17, w800,
+                      ls: -0.02,
+                      color: done ? AppColors.textSubtle : AppColors.text,
+                      deco: done ? TextDecoration.lineThrough : null)),
+              if ((t.description ?? '').isNotEmpty) ...[
+                const SizedBox(height: 10),
+                T(t.description!, ts(13, w500, color: AppColors.textMuted), maxLines: 1),
               ],
-            ),
+              const SizedBox(height: 14),
+              Row(children: [
+                AvatarStack(t.assignees.take(2).toList(),
+                    size: 30, extra: extraCount(t.assignees, 2), extraBg: AppColors.lavender),
+                const Spacer(),
+                footer,
+              ]),
+            ]),
           ),
         ),
-        Expanded(child: _TaskTimelineCard(task: task)),
-      ],
-    );
-  }
-}
-
-class _TaskTimelineCard extends StatelessWidget {
-  final TaskItem task;
-  const _TaskTimelineCard({required this.task});
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.read(context);
-    final done = task.status == 'done';
-    final tint = task.status == 'in_progress' ? AppColors.lavender : AppColors.surface;
-    final time = _timeRange(task);
-
-    return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => TaskDetailsScreen(taskId: task.id)),
       ),
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: tint,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: tint == AppColors.surface ? AppShadow.card : null,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (task.project != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: task.status == 'in_progress' ? AppColors.primaryDark : AppColors.lavenderLow,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      task.project!,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: task.status == 'in_progress' ? Colors.white : AppColors.primary,
-                      ),
-                    ),
-                  ),
-                const Spacer(),
-                const Icon(Icons.schedule_rounded, size: 14, color: AppColors.primary),
-                const SizedBox(width: 4),
-                Text(
-                  time,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              task.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: done ? AppColors.textSubtle : AppColors.text,
-                decoration: done ? TextDecoration.lineThrough : null,
-              ),
-            ),
-            if (task.description != null && task.description!.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                task.description!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textMuted),
-              ),
-            ],
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                AvatarStack(avatars: task.assignees, size: 28, maxVisible: 3),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () => state.toggleTaskDone(task),
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: done ? AppColors.success : AppColors.surface,
-                      shape: BoxShape.circle,
-                      border: done ? null : Border.all(color: AppColors.outline.withValues(alpha: 0.4)),
-                    ),
-                    child: Icon(
-                      done ? Icons.check_rounded : Icons.check_circle_outline_rounded,
-                      size: 18,
-                      color: done ? Colors.white : AppColors.textSubtle,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _timeRange(TaskItem t) {
-    if (t.startTime != null && t.endTime != null) return '${t.startTime} - ${t.endTime}';
-    if (t.startTime != null) return t.startTime!;
-    if (t.endTime != null) return t.endTime!;
-    return 'All day';
+    ]);
   }
 }

@@ -110,9 +110,22 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> saveTask(TaskItem task) async {
+    final before = tasks.where((t) => t.id == task.id).firstOrNull;
+    final user = currentUser;
+    if (user != null) {
+      final wasDone = before?.status == 'done';
+      final isDone = task.status == 'done';
+      if (!wasDone && isDone) {
+        await storage.addCompletion(user.id, task.id, DateTime.tryParse(task.completedAt ?? '') ?? DateTime.now());
+      } else if (wasDone && !isDone) {
+        await storage.removeCompletion(user.id, task.id);
+      }
+    }
     await storage.upsertTask(task);
     await refreshTasks();
   }
+
+  List<DateTime> get completions => currentUser == null ? const [] : storage.getCompletions(currentUser!.id);
 
   Future<void> deleteTask(String taskId) async {
     await storage.deleteTask(taskId);
