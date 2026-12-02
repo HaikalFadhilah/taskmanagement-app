@@ -193,7 +193,8 @@ class LocalStorage {
 
   static const _demoEmail = 'meifta@flowtask.app';
   static const _seedVersionKey = 'flowtask_seed_version';
-  static const _seedVersion = 3;
+  static const _seedVersion = 4;
+  static String _demoFlag(String userId) => 'flowtask_demo_seeded_$userId';
 
   /// Seeds the demo account with the data shown in the design.
   /// Re-seeding (when [_seedVersion] grows) only replaces the demo account's
@@ -201,7 +202,57 @@ class LocalStorage {
   Future<void> _ensureSeeded() async {
     if ((_prefs.getInt(_seedVersionKey) ?? 0) >= _seedVersion) return;
 
-    final now = DateTime.now();
+    final users = getUsers();
+    final old = users.where((u) => u.email.toLowerCase() == _demoEmail).toList();
+    final userId = old.isNotEmpty ? old.first.id : newId();
+    users.removeWhere((u) => u.email.toLowerCase() == _demoEmail);
+    users.add(User(
+      id: userId,
+      name: 'Meifta Fauziyah',
+      email: _demoEmail,
+      passwordHash: hashPassword('password123'),
+      avatar: 'assets/images/home-02.jpg',
+      theme: old.isNotEmpty ? old.first.theme : 'light',
+      createdAt: old.isNotEmpty ? old.first.createdAt : DateTime.now().subtract(const Duration(days: 30)).toIso8601String(),
+    ));
+
+    final data = _demoData(userId, DateTime.now());
+    final log = _readLog()..removeWhere((e) => e['userId'] == userId);
+    log.addAll(data.log);
+    await _writeLog(log);
+
+    final keep = getTasks().where((t) => t.userId != userId).toList();
+    await saveUsers(users);
+    if (getCategories().isEmpty) await saveCategories(_demoCategories());
+    await saveTasks([...keep, ...data.tasks]);
+    await _prefs.setInt(_seedVersionKey, _seedVersion);
+    await _prefs.setBool(_seededKey, true);
+    await _prefs.setBool(_demoFlag(userId), true);
+  }
+
+  /// Gives any freshly created account the same rich demo dataset so every
+  /// screen has something to show. Runs once per user; deleting everything
+  /// afterwards is respected.
+  Future<void> seedDemoForUser(String userId) async {
+    if (getTasksForUser(userId).isNotEmpty) return;
+    if (_prefs.getBool(_demoFlag(userId)) ?? false) return;
+    final data = _demoData(userId, DateTime.now());
+    await _writeLog([..._readLog(), ...data.log]);
+    await saveTasks([...getTasks(), ...data.tasks]);
+    await _prefs.setBool(_demoFlag(userId), true);
+  }
+
+  static List<Category> _demoCategories() => const [
+        Category(id: 'cat_work', name: 'Work', color: '#332B9A'),
+        Category(id: 'cat_personal', name: 'Personal', color: '#22C55E'),
+        Category(id: 'cat_design', name: 'Design', color: '#6C63E0'),
+        Category(id: 'cat_meeting', name: 'Meeting', color: '#F59E0B'),
+      ];
+
+  /// Demo dataset for [userId]: 37 tasks spread across past, today and the
+  /// next two weeks, plus a completion history for the profile charts.
+  ({List<TaskItem> tasks, List<Map<String, dynamic>> log}) _demoData(
+      String userId, DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
     String d(int days) {
       final dt = today.add(Duration(days: days));
@@ -214,27 +265,6 @@ class LocalStorage {
           for (var i = 0; i < titles.length; i++) Subtask(id: newId(), title: titles[i], done: i < done),
         ];
     List<String> img(List<String> names) => [for (final n in names) 'assets/images/$n.jpg'];
-
-    final users = getUsers();
-    final old = users.where((u) => u.email.toLowerCase() == _demoEmail).toList();
-    final userId = old.isNotEmpty ? old.first.id : newId();
-    users.removeWhere((u) => u.email.toLowerCase() == _demoEmail);
-    users.add(User(
-      id: userId,
-      name: 'Meifta Fauziyah',
-      email: _demoEmail,
-      passwordHash: hashPassword('password123'),
-      avatar: 'assets/images/home-02.jpg',
-      theme: 'light',
-      createdAt: ago(const Duration(days: 30)),
-    ));
-
-    const categories = [
-      Category(id: 'cat_work', name: 'Work', color: '#332B9A'),
-      Category(id: 'cat_personal', name: 'Personal', color: '#22C55E'),
-      Category(id: 'cat_design', name: 'Design', color: '#6C63E0'),
-      Category(id: 'cat_meeting', name: 'Meeting', color: '#F59E0B'),
-    ];
 
     TaskItem task({
       required String title,
@@ -436,16 +466,360 @@ class LocalStorage {
           subtasks: subs(['Audit icons', 'Export SVG'], 0),
           team: img(['home-05', 'home-06']),
           updated: const Duration(days: 2, hours: 3)),
+
+      // ---- Extra demo data: fills every filter, date and chart
+      task(
+          title: 'Quarterly Roadmap Workshop',
+          description: 'Align the team on priorities for the next quarter.',
+          category: 'cat_meeting',
+          project: 'Roadmap',
+          priority: 'medium',
+          day: 0,
+          start: '08:30',
+          end: '09:30',
+          status: 'todo',
+          subtasks: subs(['Collect input', 'Prepare board', 'Run workshop'], 0),
+          team: img(['home-01', 'home-02', 'home-03']),
+          updated: const Duration(days: 2, hours: 4)),
+      task(
+          title: 'Weekly Team Standup',
+          description: 'Quick round on blockers and this week’s focus.',
+          category: 'cat_meeting',
+          project: 'Internal',
+          priority: 'low',
+          day: 0,
+          start: '09:00',
+          end: '09:15',
+          status: 'done',
+          subtasks: subs(['Update board', 'Share notes'], 2),
+          team: img(['s05-01', 's05-02']),
+          completedAt: at(0, 9, 20),
+          updated: const Duration(days: 2, hours: 5)),
+      task(
+          title: 'Refine Onboarding Flow',
+          description: 'Tighten the first-run experience and remove friction.',
+          category: 'cat_design',
+          project: 'FlowTask',
+          priority: 'high',
+          day: 0,
+          start: '11:30',
+          end: '12:30',
+          status: 'in_progress',
+          subtasks: subs(['Audit steps', 'Rewrite copy', 'Prototype', 'Handoff'], 2),
+          team: img(['home-04', 'home-05', 'home-06']),
+          updated: const Duration(days: 2, hours: 6)),
+      task(
+          title: 'Analytics Event Setup',
+          description: 'Instrument the core funnel events for the dashboard.',
+          category: 'cat_work',
+          project: 'Sprint 38',
+          priority: 'medium',
+          day: 0,
+          start: '14:00',
+          end: '15:00',
+          status: 'todo',
+          subtasks: subs(['Event map', 'SDK setup', 'Verify in staging'], 0),
+          team: img(['s06-01', 's06-02']),
+          updated: const Duration(days: 2, hours: 7)),
+      task(
+          title: 'Inbox & Notification Triage',
+          description: 'Clear the queue and flag anything that needs a reply.',
+          category: 'cat_personal',
+          project: 'Personal',
+          priority: 'low',
+          day: 0,
+          start: '18:00',
+          end: '18:30',
+          status: 'todo',
+          subtasks: subs(['Archive newsletters', 'Reply to invites'], 0),
+          team: img(['home-07']),
+          updated: const Duration(days: 3)),
+      task(
+          title: 'Competitor Teardown',
+          description: 'Compare onboarding patterns across similar products.',
+          category: 'cat_work',
+          project: 'Research',
+          priority: 'low',
+          day: 0,
+          start: '19:00',
+          end: '20:00',
+          status: 'done',
+          subtasks: subs(['Pick 5 apps', 'Capture flows', 'Write summary'], 3),
+          team: img(['home-08', 'home-09']),
+          completedAt: at(0, 19, 50),
+          updated: const Duration(days: 3, hours: 1)),
+      task(
+          title: 'Payment Gateway Integration',
+          description: 'Finish the sandbox flow and verify settlement callbacks.',
+          category: 'cat_work',
+          project: 'Fintech Revamp',
+          priority: 'high',
+          day: -1,
+          start: '10:00',
+          end: '12:00',
+          status: 'done',
+          subtasks: subs(['Sandbox keys', 'Charge flow', 'Webhooks', 'Settlement', 'QA'], 5),
+          team: img(['s06-03', 's06-04', 's06-05']),
+          completedAt: at(-1, 12, 10),
+          updated: const Duration(days: 3, hours: 2)),
+      task(
+          title: 'Accessibility Audit',
+          description: 'Check contrast, labels and keyboard paths on core screens.',
+          category: 'cat_design',
+          project: 'UI Kit',
+          priority: 'medium',
+          day: -2,
+          start: '13:00',
+          end: '15:00',
+          status: 'done',
+          subtasks: subs(['Contrast', 'Labels', 'Focus order', 'Report'], 4),
+          team: img(['s06-06', 's06-07']),
+          completedAt: at(-2, 15, 5),
+          updated: const Duration(days: 3, hours: 3)),
+      task(
+          title: 'Stakeholder Interview',
+          description: 'Capture expectations from the operations team.',
+          category: 'cat_meeting',
+          project: 'Research',
+          priority: 'low',
+          day: -3,
+          start: '11:00',
+          end: '11:45',
+          status: 'done',
+          subtasks: subs(['Questions', 'Interview', 'Notes'], 3),
+          team: img(['s05-03', 's05-04']),
+          completedAt: at(-3, 11, 45),
+          updated: const Duration(days: 3, hours: 4)),
+      task(
+          title: 'Marketing Landing Page',
+          description: 'Build the launch page with the new visual language.',
+          category: 'cat_design',
+          project: 'Q4 Launch Campaign',
+          priority: 'medium',
+          day: 1,
+          start: '09:00',
+          end: '11:00',
+          status: 'todo',
+          subtasks: subs(['Hero', 'Features', 'Pricing', 'FAQ'], 0),
+          team: img(['s08-01', 's08-02', 's08-03']),
+          updated: const Duration(days: 3, hours: 5)),
+      task(
+          title: 'API Contract Review',
+          description: 'Agree on request/response shapes with the backend team.',
+          category: 'cat_work',
+          project: 'Sprint 38',
+          priority: 'high',
+          day: 1,
+          start: '15:00',
+          end: '16:00',
+          status: 'in_progress',
+          subtasks: subs(['Endpoints', 'Error codes', 'Pagination'], 1),
+          team: img(['s08-04', 's08-05']),
+          updated: const Duration(days: 3, hours: 6)),
+      task(
+          title: 'Personal Finance Review',
+          description: 'Monthly budget check and subscription cleanup.',
+          category: 'cat_personal',
+          project: 'Personal',
+          priority: 'low',
+          day: 1,
+          start: '20:00',
+          end: '20:30',
+          status: 'todo',
+          subtasks: subs(['Budget', 'Subscriptions'], 0),
+          team: img(['home-10']),
+          updated: const Duration(days: 4)),
+      task(
+          title: 'Motion Spec Handoff',
+          description: 'Document durations, curves and reduced-motion behaviour.',
+          category: 'cat_design',
+          project: 'Design System v2.4',
+          priority: 'medium',
+          day: 2,
+          start: '10:00',
+          end: '11:00',
+          status: 'in_progress',
+          subtasks: subs(['Durations', 'Curves', 'Reduced motion'], 2),
+          team: img(['s08-06', 's08-07']),
+          updated: const Duration(days: 4, hours: 1)),
+      task(
+          title: 'Customer Feedback Triage',
+          description: 'Group recent feedback into themes and priorities.',
+          category: 'cat_work',
+          project: 'Research',
+          priority: 'medium',
+          day: 2,
+          start: '13:30',
+          end: '14:30',
+          status: 'todo',
+          subtasks: subs(['Export', 'Tag themes', 'Prioritise', 'Share'], 0),
+          team: img(['s09-01', 's09-02']),
+          updated: const Duration(days: 4, hours: 2)),
+      task(
+          title: 'Team Retrospective',
+          description: 'Reflect on the sprint and agree on next changes.',
+          category: 'cat_meeting',
+          project: 'Internal',
+          priority: 'low',
+          day: 3,
+          start: '16:00',
+          end: '17:00',
+          status: 'todo',
+          subtasks: subs(['What went well', 'What to improve', 'Actions'], 0),
+          team: img(['home-01', 'home-02', 'home-03', 'home-04']),
+          updated: const Duration(days: 4, hours: 3)),
+      task(
+          title: 'Design QA with Engineering',
+          description: 'Walk through spacing and states on the built screens.',
+          category: 'cat_design',
+          project: 'FlowTask',
+          priority: 'high',
+          day: 4,
+          start: '11:00',
+          end: '12:00',
+          status: 'in_progress',
+          subtasks: subs(['Spacing', 'States', 'Assets', 'Sign-off'], 2),
+          team: img(['home-05', 'home-06', 'home-07']),
+          updated: const Duration(days: 4, hours: 4)),
+      task(
+          title: 'Localization Strings Audit',
+          description: 'Find hardcoded copy and prepare strings for translation.',
+          category: 'cat_work',
+          project: 'Q4 Launch Campaign',
+          priority: 'low',
+          day: 4,
+          start: '14:00',
+          end: '15:00',
+          status: 'todo',
+          subtasks: subs(['Scan', 'Extract', 'Review'], 0),
+          team: img(['s05-05', 's05-06']),
+          updated: const Duration(days: 5)),
+      task(
+          title: 'Investor Deck Polish',
+          description: 'Final pass on narrative and charts before the meeting.',
+          category: 'cat_design',
+          project: 'Q4 Launch Campaign',
+          priority: 'high',
+          day: 5,
+          start: '09:30',
+          end: '11:00',
+          status: 'in_progress',
+          subtasks: subs(['Story', 'Charts', 'Design', 'Rehearse', 'Export'], 3),
+          team: img(['home-08', 'home-09', 's06-02']),
+          updated: const Duration(days: 5, hours: 1)),
+      task(
+          title: 'Repository Cleanup',
+          description: 'Remove stale branches and tidy the project structure.',
+          category: 'cat_work',
+          project: 'Sprint 38',
+          priority: 'medium',
+          day: 6,
+          start: '17:00',
+          end: '18:00',
+          status: 'todo',
+          subtasks: subs(['Branches', 'Docs', 'Dependencies'], 0),
+          team: img(['s06-08']),
+          updated: const Duration(days: 5, hours: 2)),
+      task(
+          title: 'Weekend Reading: Design Psychology',
+          description: 'Finish the chapter on cognitive load and note takeaways.',
+          category: 'cat_personal',
+          project: 'Personal',
+          priority: 'low',
+          day: 6,
+          start: '20:00',
+          end: '21:00',
+          status: 'todo',
+          subtasks: subs(['Read', 'Notes'], 0),
+          team: img(['home-10']),
+          updated: const Duration(days: 5, hours: 3)),
+      task(
+          title: 'Sprint Planning',
+          description: 'Size the backlog and commit to the next sprint goal.',
+          category: 'cat_meeting',
+          project: 'Sprint 38',
+          priority: 'medium',
+          day: 7,
+          start: '09:00',
+          end: '10:30',
+          status: 'todo',
+          subtasks: subs(['Backlog', 'Estimates', 'Goal', 'Commit'], 0),
+          team: img(['home-01', 'home-02', 'home-03', 'home-04']),
+          updated: const Duration(days: 5, hours: 4)),
+      task(
+          title: 'Notification Copy Review',
+          description: 'Make reminder and push copy clearer and shorter.',
+          category: 'cat_design',
+          project: 'FlowTask',
+          priority: 'low',
+          day: 8,
+          start: '15:00',
+          end: '15:45',
+          status: 'todo',
+          subtasks: subs(['Reminders', 'Push', 'Empty states'], 0),
+          team: img(['s05-01', 's05-02']),
+          updated: const Duration(days: 6)),
+      task(
+          title: 'Security Checklist Review',
+          description: 'Verify authentication, storage and export safeguards.',
+          category: 'cat_work',
+          project: 'Fintech Revamp',
+          priority: 'high',
+          day: 9,
+          start: '10:00',
+          end: '11:30',
+          status: 'todo',
+          subtasks: subs(['Auth', 'Storage', 'Export', 'Sign-off'], 0),
+          team: img(['s06-03', 's06-04']),
+          updated: const Duration(days: 6, hours: 1)),
+      task(
+          title: 'Portfolio Update',
+          description: 'Add the latest case study and refresh the summary.',
+          category: 'cat_personal',
+          project: 'Personal',
+          priority: 'low',
+          day: 10,
+          start: '19:00',
+          end: '20:00',
+          status: 'todo',
+          subtasks: subs(['Case study', 'Screens', 'Copy'], 0),
+          team: img(['home-09']),
+          updated: const Duration(days: 6, hours: 2)),
+      task(
+          title: 'Onboarding Metrics Review',
+          description: 'Check drop-off and decide what to test next.',
+          category: 'cat_work',
+          project: 'Research',
+          priority: 'medium',
+          day: 12,
+          start: '13:00',
+          end: '14:00',
+          status: 'todo',
+          subtasks: subs(['Funnel', 'Drop-off', 'Hypothesis'], 0),
+          team: img(['s09-01', 's09-02']),
+          updated: const Duration(days: 6, hours: 3)),
+      task(
+          title: 'Release Candidate Smoke Test',
+          description: 'Run the critical paths on the release candidate build.',
+          category: 'cat_work',
+          project: 'Sprint 38',
+          priority: 'high',
+          day: 14,
+          start: '10:00',
+          end: '12:00',
+          status: 'todo',
+          subtasks: subs(['Install', 'Login', 'Create task', 'Calendar', 'Profile'], 0),
+          team: img(['home-01', 'home-02', 'home-03']),
+          updated: const Duration(days: 6, hours: 4)),
     ];
 
-    // Completion history: 26 in the last 7 days (peaks 8 and 12), 22 the week
-    // before -> 48 completed, +18% (the numbers shown in the design).
-    // The last two days hold the two done tasks above.
-    final log = _readLog()..removeWhere((e) => e['userId'] == userId);
-    void logAt(int daysAgo, int count, [String? taskId]) {
+    // Completion history for the profile charts. The two done tasks on
+    // today/yesterday are logged from their own completedAt below.
+    final log = <Map<String, dynamic>>[];
+    void logAt(int daysAgo, int count) {
       for (var i = 0; i < count; i++) {
         final at = today.subtract(Duration(days: daysAgo)).add(Duration(hours: 9 + (i * 7) % 9, minutes: (i * 17) % 60));
-        log.add({'userId': userId, 'taskId': taskId ?? 'history', 'at': at.toIso8601String()});
+        log.add({'userId': userId, 'taskId': 'history', 'at': at.toIso8601String()});
       }
     }
 
@@ -457,17 +831,12 @@ class LocalStorage {
     for (var i = 0; i < lastWeek.length; i++) {
       logAt(13 - i, lastWeek[i]);
     }
-    final cloud = tasks.firstWhere((t) => t.title == 'Cloud Datastore Latency Fix');
-    final sync = tasks.firstWhere((t) => t.title == 'Design System Sync');
-    log.add({'userId': userId, 'taskId': cloud.id, 'at': cloud.completedAt});
-    log.add({'userId': userId, 'taskId': sync.id, 'at': sync.completedAt});
-    await _writeLog(log);
+    for (final t in tasks) {
+      if (t.status == 'done' && t.completedAt != null) {
+        log.add({'userId': userId, 'taskId': t.id, 'at': t.completedAt});
+      }
+    }
 
-    final keep = getTasks().where((t) => t.userId != userId).toList();
-    await saveUsers(users);
-    if (getCategories().isEmpty) await saveCategories(categories.toList());
-    await saveTasks([...keep, ...tasks]);
-    await _prefs.setInt(_seedVersionKey, _seedVersion);
-    await _prefs.setBool(_seededKey, true);
+    return (tasks: tasks, log: log);
   }
 }

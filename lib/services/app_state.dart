@@ -21,6 +21,7 @@ class AppState extends ChangeNotifier {
       currentUser = storage.getUserById(sessionId);
     }
     if (currentUser != null) {
+      await storage.seedDemoForUser(currentUser!.id);
       tasks = storage.getTasksForUser(currentUser!.id);
     }
     initialized = true;
@@ -46,6 +47,7 @@ class AppState extends ChangeNotifier {
       return 'Password salah.';
     }
     currentUser = user;
+    await storage.seedDemoForUser(user.id);
     tasks = storage.getTasksForUser(user.id);
     categories = storage.getCategories();
     if (keepFocused) {
@@ -69,6 +71,7 @@ class AppState extends ChangeNotifier {
       email: email,
       password: password,
     );
+    await storage.seedDemoForUser(user.id);
     currentUser = user;
     tasks = storage.getTasksForUser(user.id);
     categories = storage.getCategories();

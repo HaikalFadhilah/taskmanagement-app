@@ -18,13 +18,13 @@ void main() {
 
   test('demo seed matches the design', () async {
     final s = await _loggedIn();
-    expect(s.tasks, hasLength(12));
+    expect(s.tasks, hasLength(38));
     final pct = {for (final t in s.tasks) t.title: t.progressPercent};
     expect(pct['Mobile App Design'], 10);
     expect(pct['Dashboard UI'], 80);
     expect(pct['UX Research'], 90);
     expect(pct['Design System'], 50);
-    expect(s.completions, hasLength(48));
+    expect(s.completions, hasLength(53));
   });
 
   test('wrong password is rejected', () async {
@@ -41,12 +41,12 @@ void main() {
     var now = s.tasks.firstWhere((t) => t.id == task.id);
     expect(now.status, 'done');
     expect(now.subtasks.every((x) => x.done), isTrue);
-    expect(s.completions, hasLength(49));
+    expect(s.completions, hasLength(54));
 
     await s.toggleTaskDone(now);
     now = s.tasks.firstWhere((t) => t.id == task.id);
     expect(now.status, 'todo');
-    expect(s.completions, hasLength(48));
+    expect(s.completions, hasLength(53));
   });
 
   test('subtasks drive the status', () async {
@@ -57,7 +57,7 @@ void main() {
     t = s.tasks.firstWhere((x) => x.id == t.id);
     expect(t.status, 'done');
     expect(t.completedAt, isNotNull);
-    expect(s.completions, hasLength(49));
+    expect(s.completions, hasLength(54));
   });
 
   test('deleting a task keeps the completion history', () async {
@@ -65,6 +65,6 @@ void main() {
     final done = s.tasks.firstWhere((t) => t.title == 'Cloud Datastore Latency Fix');
     await s.deleteTask(done.id);
     expect(s.tasks.any((t) => t.id == done.id), isFalse);
-    expect(s.completions, hasLength(48));
+    expect(s.completions, hasLength(53));
   });
 }

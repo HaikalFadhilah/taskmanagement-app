@@ -473,16 +473,17 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 Padding(
                   padding: const EdgeInsets.only(top: 10, bottom: 4),
-                  child: Row(children: [
-                    Tap(
-                      onTap: () => setState(() => _addingSub = true),
+                  child: Tap(
+                    onTap: () => setState(() => _addingSub = true),
+                    child: SizedBox(
+                      width: double.infinity,
                       child: Row(children: [
                         AppIcon('add_circle', size: 20, color: AppColors.primary),
                         const SizedBox(width: 8),
                         T('Add subtask', ts(14, w700, color: AppColors.primary)),
                       ]),
                     ),
-                  ]),
+                  ),
                 ),
               ]),
             ),
